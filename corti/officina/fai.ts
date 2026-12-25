@@ -8,13 +8,14 @@ import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 
 const QUI = dirname(fileURLToPath(import.meta.url));
-const fascia = async (nome: string) => (await build({ entryPoints: [join(QUI, nome)], bundle: true, write: false, minify: true, format: "iife", target: "es2022", charset: "utf8", logLevel: "error" })).outputFiles[0].text;
+const fascia = async (nome: string, format: "iife" | "esm" = "iife") => (await build({ entryPoints: [join(QUI, nome)], bundle: true, write: false, minify: true, format, external: ["node:*", "module"], target: "es2022", charset: "utf8", logLevel: "error" })).outputFiles[0].text;
 
 export async function pagina(copione: string): Promise<string> {
   const pezzi: Record<string, string> = {
     COPIONE: copione.replace(/</g, "\\u003c"),
     MUSICA: readFileSync(join(QUI, "apertura.mp3")).toString("base64"),
     LAVORATORE: (await fascia("lavoratore.ts")).replace(/<\/script/gi, "<\\/script").replace(/<!--/g, "<\\!--"),
+    VOCI: (await fascia("../voci/lavoratore.ts", "esm")).replace(/<\/script/gi, "<\\/script").replace(/<!--/g, "<\\!--"),
     PAGINA: (await fascia("pagina.ts")).replace(/<\/script/gi, "<\\/script").replace(/<!--/g, "<\\!--"),
   };
   return readFileSync(join(QUI, "pagina.html"), "utf8").replace(/@@(\w+)@@/g, (_, k: string) => pezzi[k]);

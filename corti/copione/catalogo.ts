@@ -16,6 +16,7 @@ import { ILLPOLLI } from "../persone/illpolli";
 import { RAGAZZA, SIGNORE } from "../persone/prime_due";
 import type { Mossa } from "../nuovi/movimenti";
 import type { Paesano } from "../persone/scheda";
+import type { NomeVoce } from "../voci/voci";
 
 // ------------------------------------------------------------------ chi --
 export interface Chi {
@@ -25,6 +26,8 @@ export interface Chi {
   /** le persone; il gallo e la bici si disegnano da sé */
   P?: Paesano;
   parla: boolean;
+  /** con quale voce, fra quelle di voci/voci.ts */
+  parla_con?: NomeVoce;
   /** chi ascolta: quanto ci va con la testa (il resto lo fanno gli occhi), e dopo quanto se ne accorge */
   segue?: { testa: number; tardi: number };
   /** gli angoli della bocca quando non fa niente, e il seme delle sue piccole mosse */
@@ -32,10 +35,10 @@ export interface Chi {
   seme?: number;
 }
 export const CHI = {
-  illpolli: { P: ILLPOLLI, segue: { testa: 0.75, tardi: 0.3 }, seme: 14, parla: true, che: "Trentenne curvo, barba lunga castana, occhi chiari, cappellino con scritto ILLPOLLI. Ha una bici elettrica nera.", carattere: "Spiega la vita agli altri e se ne dimentica un pezzo. Fa sempre lo stesso gesto: pollice, indice e medio spalancati." },
-  signore: { P: SIGNORE, segue: { testa: 0.22, tardi: 0.85 }, riposo: -0.15, seme: 5, parla: true, che: "Sessantenne robusto, barba bianca, occhiali, cardigan verde. Dietro le lenti gli occhi sono rossi, e al buio si vedono solo quelli.", carattere: "Parla poco e chiude lui. Dice cose enormi come se leggesse la lista della spesa. Non si gira quasi mai: muove gli occhi." },
-  ragazza: { P: RAGAZZA, segue: { testa: 0.5, tardi: 0.5 }, seme: 22, parla: true, che: "Ventisei anni, capelli lunghi scuri, felpa ocra, mani in tasca, BOH tatuato in faccia.", carattere: "Una parola sola quando ne servirebbero dieci. Smonta gli altri senza alzare la voce." },
-  gallo: { segue: { testa: 0.85, tardi: 0.15 }, parla: true, che: "Un gallo vero, con le occhiaie. Che parli non stupisce nessuno.", carattere: "Sfacciato, parla tantissimo. Sembra che stia per dire una cosa complicatissima, poi è una banalità, ed è geniale." },
+  illpolli: { P: ILLPOLLI, segue: { testa: 0.75, tardi: 0.3 }, seme: 14, parla: true, parla_con: "svogliata", che: "Trentenne curvo, barba lunga castana, occhi chiari, cappellino con scritto ILLPOLLI. Ha una bici elettrica nera.", carattere: "Spiega la vita agli altri e se ne dimentica un pezzo. Fa sempre lo stesso gesto: pollice, indice e medio spalancati." },
+  signore: { P: SIGNORE, segue: { testa: 0.22, tardi: 0.85 }, riposo: -0.15, seme: 5, parla: true, parla_con: "stanca", che: "Sessantenne robusto, barba bianca, occhiali, cardigan verde. Dietro le lenti gli occhi sono rossi, e al buio si vedono solo quelli.", carattere: "Parla poco e chiude lui. Dice cose enormi come se leggesse la lista della spesa. Non si gira quasi mai: muove gli occhi." },
+  ragazza: { P: RAGAZZA, segue: { testa: 0.5, tardi: 0.5 }, seme: 22, parla: true, parla_con: "asciutta", che: "Ventisei anni, capelli lunghi scuri, felpa ocra, mani in tasca, BOH tatuato in faccia.", carattere: "Una parola sola quando ne servirebbero dieci. Smonta gli altri senza alzare la voce." },
+  gallo: { segue: { testa: 0.85, tardi: 0.15 }, parla: true, parla_con: "sfacciata", che: "Un gallo vero, con le occhiaie. Che parli non stupisce nessuno.", carattere: "Sfacciato, parla tantissimo. Sembra che stia per dire una cosa complicatissima, poi è una banalità, ed è geniale." },
   bici: { parla: false, che: "La bici elettrica di illpolli, nera, con le gomme larghe. Sta sul cavalletto.", carattere: "" },
 } as const satisfies Record<string, Chi>;
 export type NomeChi = keyof typeof CHI;
@@ -260,7 +263,7 @@ export const LUCI = {
 } as const;
 /** Quando comincia la scena. */
 export const ORE = { sera: "com'è il luogo di solito", giorno: "di mattina, col lampione ancora acceso" } as const;
-/** Come si dice una battuta. Finché non ci sono le voci cambia solo quanto dura, e se è sussurrata le parole sullo schermo sono più piccole. */
+/** Come si dice una battuta. Senza le voci cambia solo quanto dura, e se è sussurrata le parole sullo schermo sono più piccole; come cambia la voce sta in voci/voci.ts. */
 export const VOCE = {
   piano: { che: "sussurrata", lenta: 1.12 },
   lenta: { che: "detta con calma, le parole staccate", lenta: 1.4 },

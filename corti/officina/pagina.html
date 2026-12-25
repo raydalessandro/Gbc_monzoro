@@ -14,10 +14,11 @@ body{margin:0;background:var(--notte);color:var(--carta);font:17px/1.5 "Iowan Ol
 main{max-width:1240px;margin:0 auto;padding:22px 16px 60px}
 h1{font-size:clamp(32px,6vw,50px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
 p{margin:0 0 14px;max-width:68ch}
-#quanto{color:var(--fioca)}
+#quanto,#delle_voci{color:var(--fioca)}
 .fila{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:18px 0 12px}
 button,select,textarea{font:inherit;color:inherit;border:0;border-radius:6px;background:var(--panca)}
 .fila button,#usa{min-height:48px;padding:10px 22px;background:var(--mattone);color:#fff;font-weight:700;cursor:pointer}
+#voci{background:var(--panca)}
 #salva{background:var(--carta);color:var(--notte)}
 .fila label{color:var(--fioca)}
 select{min-height:48px;padding:8px 12px;font-size:16px}
@@ -41,11 +42,13 @@ textarea{display:block;width:100%;height:320px;padding:12px;font:14px/1.45 ui-mo
 <div class="fila">
 <button type="button" id="gira">Gira il corto</button>
 <button type="button" id="salva" hidden>Scarica il video</button>
+<button type="button" id="voci" hidden></button>
 <label for="misura">Grandezza</label>
 <select id="misura"><option value="1080">1920 × 1080</option><option value="720">1280 × 720, più veloce</option></select>
 </div>
 <progress id="barra" max="1" value="0" hidden></progress>
 <p id="stato" role="status"></p>
+<p id="delle_voci" role="status" hidden></p>
 <section id="provini" aria-label="Fotogrammi di prova"></section>
 <details id="altro">
 <summary>Il copione</summary>
@@ -57,6 +60,7 @@ textarea{display:block;width:100%;height:320px;padding:12px;font:14px/1.45 ui-mo
 <script type="application/json" id="copione">@@COPIONE@@</script>
 <script type="text/plain" id="musica">@@MUSICA@@</script>
 <script type="text/plain" id="lavoratore">@@LAVORATORE@@</script>
+<script type="text/plain" id="chiparla">@@VOCI@@</script>
 <script>@@PAGINA@@</script>
 </body>
 </html>

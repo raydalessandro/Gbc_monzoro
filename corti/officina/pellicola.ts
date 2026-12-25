@@ -4,6 +4,7 @@ import { ArrayBufferTarget, Muxer } from "mp4-muxer";
 import type { Corto } from "../copione/componi";
 import { FOTOGRAMMI } from "../grammatica";
 import type { Pittori } from "./pittori";
+import type { Suoni } from "../voci/copione";
 import { CAMPIONI, suona } from "./suono";
 
 const VIDEO = [["avc", "avc1.640028"], ["avc", "avc1.4d0028"], ["avc", "avc1.42e028"], ["hevc", "hvc1.1.6.L120.90"], ["vp9", "vp09.00.40.08"]] as const;
@@ -32,7 +33,7 @@ export const puoGirare = async () => !!(await comeVideo(MISURE["720"]));
 
 export interface Girato { video: Blob; come: string }
 /** `avanza` riceve quanti fotogrammi sono pronti e quanti sono in tutto, e a volte il disegno appena fatto. Se `ferma` diventa vero, ci si ferma. */
-export async function gira(C: Corto, quale: (t: number) => number, P: Pittori, M: Misura, apertura: Float32Array[] | null, avanza: (fatti: number, tutti: number, disegno: VideoFrame) => void, ferma: () => boolean): Promise<Girato | null> {
+export async function gira(C: Corto, quale: (t: number) => number, P: Pittori, M: Misura, apertura: Float32Array[] | null, voci: Suoni | null, avanza: (fatti: number, tutti: number, disegno: VideoFrame) => void, ferma: () => boolean): Promise<Girato | null> {
   const [v, a] = [await comeVideo(M), await comeAudio()];
   if (!v) throw new Error("questo browser non sa scrivere un video. Serve Chrome, Edge o Safari aggiornato.");
   const muxer = new Muxer({ target: new ArrayBufferTarget(), fastStart: "in-memory", video: { codec: v.nome, width: M.larga, height: M.alta, frameRate: FOTOGRAMMI }, ...(a ? { audio: { codec: a.nome, sampleRate: CAMPIONI, numberOfChannels: 2 } } : {}) });
@@ -42,7 +43,7 @@ export async function gira(C: Corto, quale: (t: number) => number, P: Pittori, M
   video.configure(v.config);
   const audio = a ? new AudioEncoder({ output: (c, m) => muxer.addAudioChunk(c, m ?? undefined), error: male }) : null;
   if (a) audio!.configure(a.config);
-  const suoni = suona(C, apertura);
+  const suoni = suona(C, apertura, voci);
   const tutti = Math.round(C.dura * FOTOGRAMMI);
   // si dipingono solo i disegni diversi: da fermi uno vale due fotogrammi
   const disegni = Array.from({ length: tutti }, (_, n) => Math.max(0, Math.round(quale(n / FOTOGRAMMI) * FOTOGRAMMI)));

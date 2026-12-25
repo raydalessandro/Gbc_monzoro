@@ -8,6 +8,7 @@ import type { Specie } from "../nuovi/insieme";
 import { ORE_NUOVE } from "../nuovi/luoghi";
 import { FORME, MANI } from "../nuovi/movimenti";
 import { ASCOLTA, CAPELLI, CIGLIA, COLORI, CORPORATURE, FACCE_FORMA, NASI, OCCHI, PELLI, SEGNI, STANNO, TAGLI } from "../nuovi/persone";
+import { VOCI, VOCE_DI_RISERVA } from "../voci/voci";
 import { PEZZI, SFONDI, TERRE, type Tipo } from "../nuovi/pezzi";
 
 const nomi = (x: object) => Object.keys(x).join(", ");
@@ -49,6 +50,8 @@ ${voci(TAGLI)}
 ${voci(STANNO)}
 "ascolta": che cosa fa quando parla un altro.
 ${voci(ASCOLTA)}
+"parla_con": con quale voce parla (se non lo dici, «${VOCE_DI_RISERVA}»). Sceglila su età e carattere, e diversa da quelle di chi gli parla accanto.
+${voci(VOCI)}
 "segni": uno o più.
 ${voci(SEGNI)}
 

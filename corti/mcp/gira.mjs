@@ -1,7 +1,7 @@
 // gira.mjs — gira un corto di Monzoro da un terminale: apre la pagina in Chromium e salva il video. Serve Playwright con Chromium.
 //
 //   CORTI_PAGINA=https://… node gira.mjs corto.json --prova      solo i fotogrammi di prova, in corto-prova.png
-//   CORTI_PAGINA=https://… node gira.mjs corto.json              il video, in corto.mp4 (--grandezza 720 per farlo più in fretta)
+//   CORTI_PAGINA=https://… node gira.mjs corto.json              il video, in corto.mp4 (--grandezza 720 per farlo più in fretta, --muto senza le voci)
 
 import { execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
@@ -11,9 +11,10 @@ import { pathToFileURL } from "node:url";
 
 const PAGINA = process.env.CORTI_PAGINA;
 const [file, ...resto] = process.argv.slice(2);
-if (!file || !PAGINA) { console.error("Uso: CORTI_PAGINA=https://… node gira.mjs corto.json [--prova] [--grandezza 720]"); process.exit(1); }
+if (!file || !PAGINA) { console.error("Uso: CORTI_PAGINA=https://… node gira.mjs corto.json [--prova] [--grandezza 720] [--muto]"); process.exit(1); }
 const prova = resto.includes("--prova");
 const grandezza = resto.includes("--grandezza") ? resto[resto.indexOf("--grandezza") + 1] : "1080";
+const muto = resto.includes("--muto");
 const nome = file.replace(/\.json$/, "");
 /** Playwright di questa cartella, o quello installato per tutti. */
 async function playwright() {
@@ -26,6 +27,8 @@ const b = await chromium.launch({ args: ["--enable-unsafe-swiftshader", "--ignor
 const p = await b.newPage({ viewport: { width: 1280, height: 900 } });
 p.on("pageerror", (e) => console.error(e.message));
 await p.goto(/^https?:/.test(PAGINA) ? `${PAGINA}/` : pathToFileURL(PAGINA).href);
+// le voci della pagina, se ci sono: si accendono prima, così i tempi sono già quelli veri
+if (!prova && !muto) await p.waitForSelector("#voci:not([hidden])", { timeout: 8000 }).then(() => p.click("#voci")).catch(() => console.log("Qui non ci sono le voci: esce coi sottotitoli."));
 const stato = () => p.textContent("#stato");
 await p.evaluate((t) => { document.getElementById("testo").value = t; document.getElementById("usa").click(); }, readFileSync(file, "utf8"));
 const guai = await p.$$eval("#guai li", (L) => L.map((l) => l.textContent));
@@ -35,6 +38,8 @@ if (await p.evaluate(() => document.getElementById("altro").open && !document.qu
 const pronto = await aspetta((t) => /gira il corto|non sa scrivere|non si riesce/.test(t), 2000);
 if (prova) { await p.screenshot({ path: `${nome}-prova.png`, fullPage: true }); console.log(`${nome}-prova.png`); await b.close(); process.exit(0); }
 if (!/gira il corto/.test(pronto)) { console.error(pronto); await b.close(); process.exit(1); }
+const voci = await p.textContent("#delle_voci");
+if (voci) console.log(voci);
 await p.selectOption("#misura", grandezza);
 await p.click("#gira");
 const fine = await aspetta((t) => /^Fatto in|fermato/i.test(t), 15000);

@@ -1,12 +1,15 @@
-// officina/pagina.ts — la pagina che gira un corto nel browser di chi la apre. Niente parte verso internet: disegni, suono e video si fanno lì.
+// officina/pagina.ts — la pagina che gira un corto nel browser di chi la apre. Niente parte verso internet: disegni, voci, suono e video si fanno lì.
 
 import { type Corto, componi, provini } from "../copione/componi";
 import { type Copione, controlla } from "../copione/formato";
 import { regista } from "../copione/regista";
+import type { Catalogo } from "../copione/catalogo";
 import { FOTOGRAMMI } from "../grammatica";
 import { MISURE, gira, puoGirare } from "./pellicola";
 import { type Pittori, TELEFONO, pittori } from "./pittori";
 import { CAMPIONI } from "./suono";
+import type { Suoni } from "../voci/copione";
+import { type Voci, voci } from "../voci/parla";
 
 const uno = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const tempo = (s: number) => (s < 1.5 ? "un secondo" : s < 60 ? `${Math.round(s)} secondi` : `${Math.floor(s / 60)} minut${s < 120 ? "o" : "i"}${Math.round(s % 60) && s < 600 ? ` e ${Math.round(s % 60)} secondi` : ""}`);
@@ -16,12 +19,19 @@ interface Scarica { save: (x: { filename: string; data: Blob }) => Promise<unkno
 const LAVORATORE = uno("lavoratore").textContent!;
 const quadro = uno<HTMLCanvasElement>("quadro");
 const film = uno<HTMLVideoElement>("film");
+/** come l'ha scritto chi l'ha scritto, e quello che si gira: con le voci ha i loro tempi e le loro bocche */
+let scritto: { C: Copione; K: Catalogo };
 let copione: Copione;
 let corto: Corto;
 let mano: Pittori | null = null;
 let giro = 0;
 let girando = false;
 let finito: Blob | null = null;
+let parlanti: Voci | null = null;
+let accese = false;
+let suoni: Suoni | null = null;
+let dicendo: Promise<void> = Promise.resolve();
+let dette = 0;
 
 const mostra = (b: ImageBitmap | VideoFrame) => { quadro.getContext("2d")!.drawImage(b, 0, 0, quadro.width, quadro.height); };
 const dice = (t: string) => { uno("stato").textContent = t; };
@@ -64,6 +74,7 @@ async function apertura(): Promise<Float32Array[] | null> {
 }
 async function via(): Promise<void> {
   if (girando) { girando = false; return; }
+  await dicendo;
   girando = true;
   finito = null;
   const mio = giro;
@@ -79,7 +90,7 @@ async function via(): Promise<void> {
   let ultimo = 0;
   try {
     const M = MISURE[uno<HTMLSelectElement>("misura").value];
-    const r = await gira(corto, regista(corto).quale, mano!, M, await apertura(), (n, tutti, b) => {
+    const r = await gira(corto, regista(corto).quale, mano!, M, await apertura(), suoni, (n, tutti, b) => {
       const ora = performance.now();
       if (ora - ultimo < 700 && n < tutti) return;
       ultimo = ora;
@@ -127,27 +138,68 @@ async function salva(): Promise<void> {
   a.remove();
 }
 
+/** Mette in pagina il copione da girare, e ne fa le prove. */
+function monta(C: Copione, S: Suoni | null): void {
+  copione = C;
+  suoni = S;
+  corto = componi(C);
+  const scene = C.scene.length;
+  uno("quanto").textContent = `Dura ${tempo(corto.dura)}, ${scene === 1 ? "una scena" : `${scene} scene`}, ${corto.pezzi.reduce((s, p) => s + p.righe.length, 0)} battute${S ? ", con le voci" : ""}.`;
+  prova().catch((e: Error) => { if (e.message !== "fermato") dice(`Qui non si riesce a disegnare: ${e.message}`); });
+}
+const delleVoci = (t: string) => { uno("delle_voci").textContent = t; uno("delle_voci").hidden = !t; };
+/** Fa dire le battute, poi rimonta il corto coi tempi veri. Se non ci riesce il corto resta coi sottotitoli, e lo dice. */
+async function parla(): Promise<void> {
+  const mio = ++dette;
+  const { C, K } = scritto;
+  // le prove coi tempi stimati non servono più: si rifanno con quelli veri
+  giro++;
+  mano?.basta();
+  accese = true;
+  uno("voci").hidden = true;
+  try {
+    await parlanti!.accendi((mb) => { if (mio === dette) dice(parlanti!.mb ? `Scarico le voci: ${Math.floor(mb)} di ${parlanti!.mb} MB. Solo la prima volta.` : "Accendo le voci."); });
+    const r = await parlanti!.dillo(C, K, (fatte, tutte) => dice(`Preparo le voci: ${fatte} di ${tutte}.`), () => mio !== dette);
+    if (!r) return;
+    delleVoci(r.zitte.length ? `${r.zitte.length === 1 ? "Una battuta non è venuta e resta" : `${r.zitte.length} battute non sono venute e restano`} coi sottotitoli: ${r.zitte.map((t) => `«${t}»`).join(", ")}.` : "Le voci le fa il computer: non sono di nessuno. Se pubblichi il video, scrivilo.");
+    monta(r.copione, r.suoni);
+  } catch (e) {
+    if (mio !== dette) return;
+    accese = false;
+    uno("voci").hidden = false;
+    delleVoci(`Le voci qui non partono (${(e as Error).message}). Il corto si gira lo stesso, coi sottotitoli.`);
+    monta(C, null);
+  }
+}
+const fallePartire = () => { dicendo = parla(); };
+/** Se il sito ha le voci: già scaricate partono da sole, se no c'è il tasto, che dice quanto pesano. */
+async function cercaVoci(): Promise<void> {
+  parlanti = await voci(uno("chiparla").textContent!);
+  if (!parlanti) return;
+  uno("voci").textContent = `Fai parlare i personaggi (scarica ${parlanti.mb} MB)`;
+  if (parlanti.mb) uno("voci").hidden = false; else accese = true;
+}
+
 function carica(testo: string): void {
   const guai = uno("guai");
   let dati: unknown;
   try { dati = JSON.parse(testo); } catch (e) { guai.replaceChildren(Object.assign(document.createElement("li"), { textContent: `Il testo non è un copione completo: ${(e as Error).message}` })); return; }
-  const { errori, avvisi, copione: buono } = controlla(dati);
+  const { errori, avvisi, copione: buono, K } = controlla(dati);
   guai.replaceChildren(...[...errori, ...avvisi].map(({ dove, che }) => Object.assign(document.createElement("li"), { textContent: `${dove}: ${che}` })));
   if (!buono) return;
   girando = false;
   finito = null;
-  copione = buono;
-  corto = componi(buono);
-  uno("titolo").textContent = corto.titolo;
-  const scene = copione.scene.length;
-  uno("quanto").textContent = `Dura ${tempo(corto.dura)}, ${scene === 1 ? "una scena" : `${scene} scene`}, ${corto.pezzi.reduce((s, p) => s + p.righe.length, 0)} battute.`;
+  scritto = { C: buono, K };
+  uno("titolo").textContent = buono.titolo;
   film.hidden = true;
   quadro.hidden = false;
   uno("salva").hidden = true;
   uno("gira").textContent = "Gira il corto";
   uno<HTMLDetailsElement>("altro").open = errori.length + avvisi.length > 0;
-  prova().catch((e: Error) => dice(e.message === "fermato" ? "" : `Qui non si riesce a disegnare: ${e.message}`));
+  dette++;
+  if (accese) fallePartire(); else monta(buono, null);
 }
+uno("voci").addEventListener("click", () => { if (!girando) fallePartire(); });
 uno("gira").addEventListener("click", () => void via());
 uno("salva").addEventListener("click", () => void salva());
 uno("usa").addEventListener("click", () => carica(uno<HTMLTextAreaElement>("testo").value));
@@ -160,12 +212,12 @@ async function dallIndirizzo(): Promise<string | null> {
   return JSON.stringify(JSON.parse(await new Response(new Blob([dati]).stream().pipeThrough(new DecompressionStream("deflate"))).text()), null, 2);
 }
 async function parti(): Promise<void> {
-  let scritto = uno("copione").textContent!.trim();
+  let testo = uno("copione").textContent!.trim();
   let guasto = false;
-  try { scritto = (await dallIndirizzo()) ?? scritto; } catch { guasto = true; }
-  uno<HTMLTextAreaElement>("testo").value = scritto;
-  carica(scritto);
+  try { testo = (await dallIndirizzo()) ?? testo; } catch { guasto = true; }
+  uno<HTMLTextAreaElement>("testo").value = testo;
+  carica(testo);
   if (guasto) { uno("guai").append(Object.assign(document.createElement("li"), { textContent: "Il collegamento è arrivato tagliato, quindi qui c'è il corto di esempio. Incolla il copione nel riquadro qui sotto." })); uno<HTMLDetailsElement>("altro").open = true; }
 }
 window.addEventListener("hashchange", () => void parti());
-void parti();
+void cercaVoci().then(parti);
