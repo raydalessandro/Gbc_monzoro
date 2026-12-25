@@ -1,6 +1,6 @@
-// persone/illpolli.ts — illpolli, quello col cappellino: caricatura affettuosa, a memoria di due foto che non stanno in questa repo.
+// persone/illpolli.ts — illpolli, quello col cappellino.
 //
-// Di vero ci sono la visiera piatta, la barba lunga, gli occhi chiari e le spalle curve. Marche e scritte dei vestiti sono inventate.
+// Lo fanno riconoscere la visiera piatta, la barba lunga, gli occhi chiari e le spalle curve. Marche e scritte dei vestiti sono inventate.
 
 import type { Dita } from "../motore/solido/persona/posa";
 import type { Vita } from "../motore/solido/persona/vivo";
