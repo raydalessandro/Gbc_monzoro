@@ -1,10 +1,11 @@
-// officina/suono.ts — i suoni di un corto, un pezzo alla volta: grilli, aria, il ronzio della luce, gli scatti, la latta. Puro.
+// officina/suono.ts — i suoni di un corto, un pezzo alla volta: grilli, aria, il ronzio della luce, gli scatti, la latta, e le voci se ci sono. Puro.
 //
 // Si chiede da quale campione a quale: un corto di dieci minuti non deve stare tutto in memoria. Stesso corto, stesso suono.
 
 import { clamp, dado, lerp } from "../motore/numeri";
 import type { Corto, Pezzo } from "../copione/componi";
 import { FOTOGRAMMI } from "../grammatica";
+import { type Suoni, chiave } from "../voci/copione";
 
 export const CAMPIONI = 48000;
 const GIRO = 2 * Math.PI;
@@ -80,11 +81,12 @@ export function colpi({ scena, dura }: Pezzo): Colpo[] {
   return K;
 }
 
-/** `apertura` è il suono già pronto della discesa dall'alto, un canale per orecchio. */
-export function suona(C: Corto, apertura: readonly Float32Array[] | null): (da: number, quanti: number) => [Float32Array, Float32Array] {
+/** `apertura` è il suono già pronto della discesa dall'alto, un canale per orecchio. `voci`: le battute dette, a 48000 campioni. */
+export function suona(C: Corto, apertura: readonly Float32Array[] | null, voci?: Suoni | null): (da: number, quanti: number) => [Float32Array, Float32Array] {
   const aria = nastro(3, 0, 60, 0.012);
   const foglie = nastro(8, 900, 5200, 0.0085);
   const K = C.pezzi.map(colpi);
+  const dette = C.pezzi.map((p) => p.righe.flatMap((r) => { const suono = voci?.get(chiave(r.chi, r.testo, r.voce)); return suono ? [{ da: Math.round((p.da + r.t) * CAMPIONI), suono }] : []; }));
   const passo = nastro(14, 500, 2600, 0.05);
   const gomme = nastro(17, 160, 900, 0.007);
   const grana = dado(21);
@@ -161,6 +163,8 @@ export function suona(C: Corto, apertura: readonly Float32Array[] | null): (da: 
         L[i - da] = Math.tanh(l * orlo);
         R[i - da] = Math.tanh(r * orlo);
       }
+      // le voci stanno in mezzo, sopra i suoni del posto
+      for (const v of dette[k]) for (let i = Math.max(a, v.da); i < Math.min(b, v.da + v.suono.length); i++) { const x = v.suono[i - v.da]; L[i - da] = Math.max(-1, Math.min(1, L[i - da] + x)); R[i - da] = Math.max(-1, Math.min(1, R[i - da] + x)); }
     });
     return [L, R];
   };

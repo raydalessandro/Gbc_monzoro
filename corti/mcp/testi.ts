@@ -4,6 +4,7 @@
 
 import { ARRIVI, CHI, FACCE, GESTI, LUCI, LUOGHI, ORE, SGUARDI, STRETTI, VOCE } from "../copione/catalogo";
 import { LUNGA } from "../copione/formato";
+import { VOCI } from "../voci/voci";
 import esempio from "../copione/esempi/il-pullman.json";
 
 const voci = (x: Readonly<Record<string, string | { che: string }>>) => Object.entries(x).map(([k, v]) => `- ${k}: ${typeof v === "string" ? v : v.che}`).join("\n");
@@ -24,12 +25,18 @@ Come si lavora, in quest'ordine:
 
 Il tono: ironico, grottesco, spinto. Gente staccata dalla vita, a cui non importa niente di niente, che con parole banali dice cose di una profondità enorme. Parolacce e doppi sensi vanno bene. Si ride per quello che dicono, non per quello che fanno: le battute corte, i silenzi lunghi, e la frase grossa detta come se fosse la lista della spesa. Nessuno spiega la battuta. I personaggi sono tutti adulti e inventati: niente prese in giro di persone vere riconoscibili.`;
 
+const DELLE_VOCI = `Come funzionano: chi scrive non fa niente. Ogni battuta la dice la voce di quel personaggio, la durata e la bocca vengono da lì, e "voce" nel momento (piano, lenta, forte) cambia come la dice. Le fa il computer di chi apre la pagina, gratis: la prima volta si preme «Fai parlare i personaggi» e si scarica il motore, che la pagina dice quanto pesa. Senza, il corto si gira lo stesso coi sottotitoli.
+Un personaggio nuovo sceglie la sua con "parla_con". Le voci sono inventate: non si usano per far finta che parli una persona vera, e chi pubblica il video dice che sono fatte dal computer.
+Per farla dire bene: frasi corte, la punteggiatura dove si respira, i numeri strani e le sigle scritti come si pronunciano («u esse bi»). Le risate e i versi scritti («ahah», «mmh») non vengono: meglio un silenzio o una faccia.
+Chi ha registrato la battuta con la sua voce mette "dura" e "bocca" nel momento: quella battuta non viene toccata, e il suono lo monta lui.`;
+
 export function catalogo(cosa: string): string {
   if (cosa in LUOGHI) {
     const L = LUOGHI[cosa];
     return `LUOGO «${cosa}»: ${L.che}\n${L.si_va ? `Qui si cammina per tutta la scena. Si può partire da: ${Object.keys(L.si_va).join(", ")} (campo "parte_da").\n` : ""}${L.luogo.giorno ? "Qui può fare giorno: \"ora\": \"giorno\" sulla scena, o \"luce\": \"alba\" in un momento.\n" : ""}\nPosti:\n${voci(L.posti)}\n\nInquadrature (la prima è quella da cui si parte):\n${voci(L.quadri)}\nE le strette, su chi vuoi:\n${voci(L.si_va ? STRETTI : senzaDaSolo)}`;
   }
-  if (cosa === "personaggi") return `PERSONAGGI\n${Object.entries(persone).map(([k, c]) => `- ${k}: ${c.che} ${c.carattere}`).join("\n")}\n- bici: ${CHI.bici.che} Si mette nei posti segnati per la bici; illpolli può starci in sella (allora il posto è di illpolli, e «bici» non si scrive).`;
+  if (cosa === "personaggi") return `PERSONAGGI\n${Object.entries(persone).map(([k, c]) => `- ${k}: ${c.che} ${c.carattere} Parla con la voce «${c.parla_con}».`).join("\n")}\n- bici: ${CHI.bici.che} Si mette nei posti segnati per la bici; illpolli può starci in sella (allora il posto è di illpolli, e «bici» non si scrive).`;
+  if (cosa === "voci") return `VOCI\n${voci(VOCI)}\n\n${DELLE_VOCI}`;
   if (cosa === "luoghi") return `LUOGHI (chiedi "catalogo" col nome del luogo per i posti e le inquadrature)\n${voci(LUOGHI)}\n\nL'apertura dall'alto può scendere su: ${ARRIVI.join(", ")}.`;
   if (cosa === "recitazione") {
     const di = (chi: "gallo" | "persone") => Object.entries(GESTI).filter(([k, g]) => k !== "niente" && ("solo" in g ? (g.solo as readonly string[]).includes("gallo") === (chi === "gallo") : chi === "persone")).map(([k, g]) => {
@@ -38,9 +45,9 @@ export function catalogo(cosa: string): string {
     }).join("\n");
     return `GESTI DELLE PERSONE\n${di("persone")}\n\nGESTI DEL GALLO\n${di("gallo")}\n\nFACCE (solo le persone)\n${voci(FACCE)}\n\nDOVE SI GUARDA (oltre al nome di chi è in scena)\n${voci(SGUARDI)}\n\nCOME SI DICE UNA BATTUTA\n${voci(VOCE)}\n\nLUCE\n${voci(LUCI)}\n\nORA DELLA SCENA\n${voci(ORE)}`;
   }
-  return [catalogo("personaggi"), catalogo("luoghi"), catalogo("recitazione")].join("\n\n");
+  return [catalogo("personaggi"), catalogo("luoghi"), catalogo("recitazione"), catalogo("voci")].join("\n\n");
 }
-export const COSE = ["tutto", "personaggi", "luoghi", "recitazione", ...Object.keys(LUOGHI)] as [string, ...string[]];
+export const COSE = ["tutto", "personaggi", "luoghi", "recitazione", "voci", ...Object.keys(LUOGHI)] as [string, ...string[]];
 
 export const COME_SI_SCRIVE = `IL COPIONE è un JSON di soli dati.
 
@@ -59,9 +66,9 @@ UN MOMENTO è una battuta o un silenzio:
 - "pausa": i secondi di silenzio PRIMA della battuta; da sola, senza "dice", è un silenzio lungo così. Senza "pausa" passano 0,75 secondi (0,4 se continua lo stesso).
 - "inquadra": da qui si vede così, finché non si cambia. Lo stacco cade prima della battuta.
 - "guarda", "gesto", "faccia": che cosa fa chi parla. "mentre": [ { "chi": …, "guarda": … } ] è quello che fanno intanto gli altri.
-- "voce": come la dice. "luce": che cosa fa la luce. "dura": i secondi della battuta, se c'è già la voce vera.
+- "voce": come la dice. "luce": che cosa fa la luce. "dura": in quanti secondi va detta; quasi mai serve, il tempo lo dà la voce.
 
-QUELLO CHE VIENE DA SOLO, e quindi non serve scrivere: chi parla guarda chi ha parlato prima; chi ascolta si gira a modo suo; bocche, palpebre, respiro; illpolli fa le tre dita; il gallo si pavoneggia; i sottotitoli; i suoni del posto. Un "guarda" scritto resta finché non se ne scrive un altro (o "chi_parla").
+QUELLO CHE VIENE DA SOLO, e quindi non serve scrivere: chi parla guarda chi ha parlato prima; chi ascolta si gira a modo suo; voci (chiedi "catalogo" di «voci»), bocche, palpebre, respiro; illpolli fa le tre dita; il gallo si pavoneggia; i sottotitoli; i suoni del posto. Un "guarda" scritto resta finché non se ne scrive un altro (o "chi_parla").
 
 LA REGIA, in poche regole:
 - Si comincia larghi, si stringe sulla frase che conta, si torna larghi per il silenzio dopo.

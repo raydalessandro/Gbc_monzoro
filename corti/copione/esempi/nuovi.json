@@ -9,7 +9,7 @@
       "occhiali": "testa_di_moro",
       "vestiti": { "sopra": "cardigan", "colore": "prugna", "camicia": "panna", "calzoni": "grafite", "scarpe": "marrone" },
       "segni": { "occhio_nero": "destra" },
-      "sta": "mani_dietro", "ascolta": "con_calma"
+      "sta": "mani_dietro", "ascolta": "con_calma", "parla_con": "dolce"
     }
   },
   "movimenti": {

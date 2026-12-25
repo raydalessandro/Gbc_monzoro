@@ -3,3 +3,4 @@ out/
 .vercel/
 !package.json
 !package-lock.json
+voci/modello/

@@ -47,14 +47,14 @@ const da = (nuovi: Nuovi, nome: string): Nuovi => { const s = diChe(nuovi, nome)
 export function creaServer(base: string): McpServer {
   const s = new McpServer({ name: "corti-monzoro", version: "0.1.0" }, { instructions: INIZIO });
   s.registerTool("inizia", { title: "Da dove si comincia", description: "Che cos'è, in che ordine si lavora e che tono hanno i corti di Monzoro. Da leggere per primo.", inputSchema: {}, annotations: leggi }, () => testo(INIZIO));
-  s.registerTool("catalogo", { title: "Che cosa c'è", description: "Personaggi, luoghi, posti, inquadrature, gesti, facce, luci che esistono già. Un corto si monta con questi, più quello che si crea con «come_si_crea». Col nome di un luogo dà i suoi posti e le sue inquadrature.", inputSchema: { cosa: z.enum(COSE).default("tutto").describe("«tutto», «personaggi», «luoghi», «recitazione», o il nome di un luogo.") }, annotations: leggi }, ({ cosa }) => testo(catalogo(cosa)));
+  s.registerTool("catalogo", { title: "Che cosa c'è", description: "Personaggi, luoghi, posti, inquadrature, gesti, facce, luci e voci che esistono già. Un corto si monta con questi, più quello che si crea con «come_si_crea». Col nome di un luogo dà i suoi posti e le sue inquadrature.", inputSchema: { cosa: z.enum(COSE).default("tutto").describe("«tutto», «personaggi», «luoghi», «recitazione», «voci», o il nome di un luogo.") }, annotations: leggi }, ({ cosa }) => testo(catalogo(cosa)));
   s.registerTool("come_si_scrive", { title: "Come si scrive un copione", description: "Il formato del copione, le regole di regia e un esempio intero. Da leggere prima di scriverne uno.", inputSchema: {}, annotations: leggi }, () => testo(COME_SI_SCRIVE));
   s.registerTool("controlla", { title: "Controlla il copione", description: "Dice in italiano che cosa non va e dove, e se va tutto bene quanto dura e a che secondo cade ogni battuta. Non gira niente.", inputSchema: { copione: COPIONE }, annotations: leggi }, ({ copione }) => {
     const e = esamina(copione);
     const avvisi = e.avvisi.length ? `\n\nAvvisi (si può girare lo stesso):\n${elenco(e.avvisi)}` : "";
     if (!e.copione) return testo(`Non si può ancora girare. ${e.errori.length === 1 ? "Un errore" : `${e.errori.length} errori`}:\n${elenco(e.errori)}${avvisi}`);
     const C = componi(e.copione);
-    return testo(`Il copione va bene. Dura ${tempo(C.dura)} (i tempi delle battute sono stimati dal testo: non ci sono ancora le voci).${avvisi}\n\n${tempi(C)}`);
+    return testo(`Il copione va bene. Dura ${tempo(C.dura)} (i tempi delle battute sono stimati dal testo: quando i personaggi parlano comanda la voce, e può cambiare di qualche secondo).${avvisi}\n\n${tempi(C)}`);
   });
   s.registerTool("gira", { title: "I comandi per girarlo", description: "Per un copione senza errori dà il collegamento da aprire, dove il corto si gira da solo nel browser, e i comandi esatti per chi lavora in un terminale. Non esegue niente.", inputSchema: { copione: COPIONE }, annotations: leggi }, ({ copione }) => {
     const e = esamina(copione);
@@ -66,12 +66,12 @@ export function creaServer(base: string): McpServer {
 NEL BROWSER, senza installare niente. Dai alla persona questo collegamento, intero e così com'è:
 ${link}
 
-Si apre la pagina col corto già dentro e i fotogrammi di prova. Quando vanno bene si preme «Gira il corto», si lascia la pagina aperta finché finisce, poi «Scarica il video». Meglio un computer con Chrome o Edge aggiornato. Il copione sta nell'indirizzo e i disegni si fanno lì: niente viene mandato via.
+Si apre la pagina col corto già dentro e i fotogrammi di prova. Per sentire i personaggi parlare si preme «Fai parlare i personaggi»: la prima volta scarica il motore delle voci, poi resta nel browser. Quando le prove vanno bene si preme «Gira il corto», si lascia la pagina aperta finché finisce, poi «Scarica il video». Meglio un computer con Chrome o Edge aggiornato. Il copione sta nell'indirizzo e disegni e voci si fanno lì: niente viene mandato via.
 
 IN UN TERMINALE, dove ci sono Node e Playwright con Chromium. Salva il copione in corto.json, poi:
 curl -fsSO ${base}/gira.mjs
 CORTI_PAGINA=${base} node gira.mjs corto.json --prova     # solo i fotogrammi di prova, in corto-prova.png: guardali
-CORTI_PAGINA=${base} node gira.mjs corto.json             # il video, in corto.mp4
+CORTI_PAGINA=${base} node gira.mjs corto.json             # il video, in corto.mp4, con le voci (--muto per i soli sottotitoli)
 
 Se il collegamento non si apre per com'è lungo: apri ${base}/, in fondo c'è «Il copione», incolla lì il JSON e premi «Usa questo copione».`);
   });

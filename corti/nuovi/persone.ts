@@ -12,6 +12,7 @@ import { nonSiFanno } from "../persone/lettere";
 import { RAGAZZA, SIGNORE } from "../persone/prime_due";
 import type { Paesano, Sta } from "../persone/scheda";
 import { dipinge } from "../persone/viso";
+import { NOMI_VOCI, VOCE_DI_RISERVA } from "../voci/voci";
 import { type Cosa, Lettore, cosa, semeDi } from "./dati";
 
 const chiavi = <T extends object>(x: T) => Object.keys(x) as (keyof T & string)[];
@@ -44,7 +45,7 @@ export const SEGNI = {
   occhiali_rotti: "gli occhiali tenuti insieme col nastro adesivo: true (servono gli `occhiali`)", anello: "un anello al naso: true", barba_lunghissima: "la barba fino al petto: true (serve la `barba`)", scritta: "la parola ricamata sul cappellino, al massimo 9 lettere (serve `capelli.taglio`: \"cappellino\")",
 } as const;
 
-const CAMPI = ["che", "carattere", "eta", "alto", "corporatura", "pelle", "viso", "capelli", "barba", "occhiali", "vestiti", "segni", "sta", "ascolta"] as const;
+const CAMPI = ["che", "carattere", "eta", "alto", "corporatura", "pelle", "viso", "capelli", "barba", "occhiali", "vestiti", "segni", "sta", "ascolta", "parla_con"] as const;
 const DENTRO = { viso: ["forma", "naso", "occhi", "sopracciglia"], capelli: ["taglio", "colore"], vestiti: ["sopra", "colore", "camicia", "calzoni", "scarpe"] } as const;
 export const LATI = ["destra", "sinistra"] as const;
 
@@ -93,6 +94,8 @@ export function persona(L: Lettore, nome: string, x: unknown, dove: string): Chi
   if (sta === "mani_in_tasca" && sopra !== "felpa") L.no(`${dove}, sta`, "la tasca davanti ce l'ha solo la felpa: metti `vestiti.sopra`: \"felpa\", o scegli un altro modo di stare.");
   const { segue } = ASCOLTA[L.nome(x.ascolta, chiavi(ASCOLTA), `${dove}, ascolta`, "con_calma")];
 
+  const parla_con = L.nome(x.parla_con, NOMI_VOCI, `${dove}, parla_con`, VOCE_DI_RISERVA);
+
   // il segno strano
   const S = cosa(x.segni) ? x.segni : {};
   if (x.segni !== undefined && !cosa(x.segni)) L.no(`${dove}, segni`, "dev'essere un oggetto, per esempio { \"tatuaggio\": \"MAI\" }.");
@@ -135,5 +138,5 @@ export function persona(L: Lettore, nome: string, x: unknown, dove: string): Chi
     },
     veste: { sopra, camicia: sopra === "cardigan" ? camicia : undefined, cordini: COLORI.bianco },
   };
-  return { P, parla: true, che, carattere, segue, seme: 3 + (semeDi(nome) % 40), riposo: sta === "mani_dietro" ? -0.1 : 0.04 };
+  return { P, parla: true, parla_con, che, carattere, segue, seme: 3 + (semeDi(nome) % 40), riposo: sta === "mani_dietro" ? -0.1 : 0.04 };
 }
