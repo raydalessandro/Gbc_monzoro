@@ -10,6 +10,7 @@ import { dipinge } from "./viso";
 
 export const ILLPOLLI: Paesano = {
   id: "illpolli",
+  sta: "curvo",
   ciuffi: 47,
   cade: 0.3,
   disegna,

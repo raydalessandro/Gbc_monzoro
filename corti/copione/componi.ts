@@ -17,7 +17,9 @@ import { inBici, pedala } from "../movimenti/pedala";
 import { RIPRESE as DELLA_CICLABILE } from "../luoghi/ciclabile";
 import { TEMPI } from "../scene/discesa";
 import type { Attore, Comparsa, Scena } from "../scene/palco";
-import { CHI, FACCE, LUOGHI, type NomeChi, type NomeFaccia, type NomeGesto, type Posto } from "./catalogo";
+import { conNuovi } from "../nuovi/insieme";
+import { quandoSiMuove } from "../nuovi/movimenti";
+import { type Catalogo, FACCE, type NomeFaccia, type NomeGesto, type Posto } from "./catalogo";
 import type { Azione, Copione, Momento, ScenaScritta } from "./formato";
 import { bastaPer, type Rumore, camminano, PARTE, rumori, via as laVia } from "./cammino";
 import { type Base, type Fatto, MIEI, dovHaLaTesta, recitano, sta } from "./stare";
@@ -28,22 +30,22 @@ import { CONTINUA, DOPO, PRIMA, RISPONDE, quantoDura } from "./tempi";
 const ALBA = 8;
 
 export interface Riga { t: number; dura: number; chi: string; testo: string; momento: number; voce?: Momento["voce"] }
-export interface Pezzo { da: number; dura: number; apertura?: { arriva: string; titolo: string }; scena?: Scena; luogo?: string; rumori?: readonly Rumore[]; righe: readonly Riga[]; /** da quando a quando dura ogni momento, dal principio della scena */ momenti: readonly (readonly [number, number])[] }
+export interface Pezzo { /** i movimenti scritti coi dati: quando arriva ogni posa, per farla vedere nelle prove */ pose?: readonly { t: number; testo: string }[]; da: number; dura: number; apertura?: { arriva: string; titolo: string }; scena?: Scena; luogo?: string; rumori?: readonly Rumore[]; righe: readonly Riga[]; /** da quando a quando dura ogni momento, dal principio della scena */ momenti: readonly (readonly [number, number])[] }
 export interface Corto { titolo: string; dura: number; pezzi: readonly Pezzo[] }
 
 // ------------------------------------------------------------------ chi sta dove --
-interface InScena { chi: NomeChi; P: Posto; base?: Base; /** l'altezza a cui sta */ y: number; /** il centro della testa, nel mondo */ testa: V3; lattina: boolean }
+interface InScena { chi: string; P: Posto; base?: Base; /** l'altezza a cui sta */ y: number; /** il centro della testa, nel mondo */ testa: V3; lattina: boolean }
 /** Sulla panca il gallo sta sulle assi; da fermo guarda un po' di lato, che di faccia si vede solo il petto. */
 const DI_LATO = 0.28;
 const angolo = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 
-function chiCe(s: ScenaScritta): InScena[] {
+function chiCe(s: ScenaScritta, { chi: CHI, luoghi: LUOGHI }: Catalogo): InScena[] {
   const L = LUOGHI[s.luogo];
   return s.in_scena.map(({ chi, posto, tiene }) => {
     const P = L.posti[posto];
     const suolo = L.luogo.quota?.(P.x, P.z) ?? 0;
     const lattina = tiene === "lattina";
-    const persona = CHI[chi] as { P?: Attore["P"] };
+    const persona = CHI[chi];
     if (L.si_va) return { chi, P, y: 0, lattina: false, testa: [P.x, chi === "gallo" ? 0.53 : P.bici ? 1.6 : persona.P!.misure.alto * 0.9, P.z] as V3, ...(persona.P ? { base: sta(persona.P, "in_piedi", false) } : {}) };
     if (!persona.P) { const y = P.seduta !== undefined ? P.seduta - 0.017 : suolo; return { chi, P, y, lattina, testa: [P.x, y + (chi === "gallo" ? 0.53 : 0.8), P.z] as V3 }; }
     const base = sta(persona.P, P.bici ? "in_sella" : P.seduta !== undefined ? { seduta: P.seduta } : "in_piedi", lattina);
@@ -82,18 +84,21 @@ export function stringi(quale: string, chi: readonly InScena[], fronte: readonly
 
 // ------------------------------------------------------------------ una scena --
 /** Quanto uno ci va con la testa (il resto lo fanno gli occhi), e dopo quanto si accorge che qualcuno parla. */
-const SEGUE: Record<string, { testa: number; tardi: number }> = { illpolli: { testa: 0.75, tardi: 0.3 }, signore: { testa: 0.22, tardi: 0.85 }, ragazza: { testa: 0.5, tardi: 0.5 }, gallo: { testa: 0.85, tardi: 0.15 } };
+const CON_CALMA = { testa: 0.5, tardi: 0.5 };
 interface Mira { t: number; yaw: number; pitch: number; occhi: readonly [number, number] }
 
 /** `daDove`: dove si cammina, il punto della strada da cui partono (metri). */
-export function componiScena(s: ScenaScritta, seme: number, daDove = 0): { /** dove si cammina, dove sono arrivati */ arrivano?: number; rumori?: Rumore[]; scena: Scena; dura: number; righe: Riga[]; momenti: (readonly [number, number])[] } {
+export function componiScena(s: ScenaScritta, seme: number, K: Catalogo, daDove = 0): { /** dove si cammina, dove sono arrivati */ arrivano?: number; rumori?: Rumore[]; scena: Scena; pose: { t: number; testo: string }[]; dura: number; righe: Riga[]; momenti: (readonly [number, number])[] } {
+  const { chi: CHI, luoghi: LUOGHI, gesti: GESTI } = K;
   const L = LUOGHI[s.luogo];
-  const qui = chiCe(s);
+  const qui = chiCe(s, K);
+  const segue = (c: string) => CHI[c].segue ?? CON_CALMA;
   const r = dado(seme * 37 + 11);
   const con = (c: string) => qui.find((x) => x.chi === c)!;
-  const id = (c: NomeChi) => (c === "gallo" ? GALLO.id : (CHI[c] as { P?: Attore["P"] }).P?.id ?? c);
+  const id = (c: string) => (c === "gallo" ? GALLO.id : CHI[c].P?.id ?? c);
 
   const battute: Battuta[] = [];
+  const pose_: { t: number; testo: string }[] = [];
   const righe: Riga[] = [];
   const momenti: (readonly [number, number])[] = [];
   const mire = new Map<string, Mira[]>(qui.map((c) => [c.chi, []]));
@@ -130,7 +135,7 @@ export function componiScena(s: ScenaScritta, seme: number, daDove = 0): { /** d
     ultimo.set(chi, cosa);
     const c = con(chi);
     const [a, p] = verso(c, cosa);
-    const k = clamp(SEGUE[chi].testa * quanto, 0, 1);
+    const k = clamp(segue(chi).testa * quanto, 0, 1);
     const [yaw, pitch] = [clamp(a * k, -0.78, 0.78), p * Math.max(k, 0.4)];
     if (chi === "gallo") { muso = cosa === "terra" ? 0.5 : cosa === "cielo" ? -0.6 : p * 0.5; tappe.push([t, { ...tappe[tappe.length - 1][1], yaw: clamp(a - DI_LATO, -0.95, 0.95), pitch: muso }]); }
     else mire.get(chi)!.push({ t, yaw, pitch, occhi: [clamp((a - yaw) / 0.6, -0.85, 0.85), clamp((p - pitch) / 0.4 + (cosa === "cielo" ? -0.5 : cosa === "terra" ? 0.5 : 0), -0.8, 0.8)] });
@@ -138,7 +143,7 @@ export function componiScena(s: ScenaScritta, seme: number, daDove = 0): { /** d
   /** Le pose del gallo: quella di prima non torna mai uguale due volte di fila. */
   let giri = Math.floor(r() * 4);
   const pavone = (t: number, yaw: number, di: Partial<PosaGallo> = {}) => { const v = [{ pitch: -0.08, roll: 0 }, { pitch: 0.05, roll: 0.1 }, { pitch: -0.12, roll: -0.08 }, { pitch: 0.02, roll: 0.14 }][giri++ % 4]; tappe.push([t, { corpo: -0.2, gonfia: 0.8, testa: [0, 0.03, -0.012], yaw, ...v, pitch: v.pitch + muso, ...di }]); };
-  const fa = (a: Partial<Azione> & { chi: NomeChi }, t: number, fine: number) => {
+  const fa = (a: Partial<Azione> & { chi: string }, t: number, fine: number) => {
     const { chi, gesto, faccia } = a;
     if (faccia) facce.get(chi)!.push([t, faccia]);
     if (!gesto || gesto === "niente") return;
@@ -170,7 +175,10 @@ export function componiScena(s: ScenaScritta, seme: number, daDove = 0): { /** d
     }
     if (gesto === "lascia_lattina") return void sospese.set(chi, { da: t, cade: Infinity });
     if (gesto === "lattina_cade") return void sospese.set(chi, { ...sospese.get(chi)!, cade: t });
-    if (MIEI.includes(gesto as NomeGesto)) return void fatti.get(chi)!.push({ fa: gesto as NomeGesto, t, dura: gesto === "beve" ? Math.max(1.5, fine - t) : gesto === "spalle" ? Math.min(1.3, dura) : dura });
+    const mossa = GESTI[gesto!]?.mossa;
+    if (mossa) mossa.pose.reduce((q, p, i) => { pose_.push({ t: t + q + p.in + p.tiene / 2, testo: `${gesto}, posa ${i + 1}` }); return q + p.in + p.tiene; }, 0);
+    if (mossa) return void fatti.get(chi)!.push({ fa: gesto!, t, dura: mossa.ripete ? Math.max(dura, mossa.lunga) : mossa.lunga, mossa });
+    if (MIEI.includes(gesto as NomeGesto)) return void fatti.get(chi)!.push({ fa: gesto!, t, dura: gesto === "beve" ? Math.max(1.5, fine - t) : gesto === "spalle" ? Math.min(1.3, dura) : dura });
     const c = con(chi);
     const dove = ultimo.get(chi);
     const punto = dove && qui.some((x) => x.chi === dove) ? con(dove).testa : undefined;
@@ -184,13 +192,15 @@ export function componiScena(s: ScenaScritta, seme: number, daDove = 0): { /** d
   /** siamo nel primo momento: quello che uno fa, lo sta già facendo */
   let inizia = true;
   let alba: Scena["alba"] = s.ora === "giorno" ? { da: -1, dura: 0 } : undefined;
-  let parlava: NomeChi | null = null;
+  let parlava: string | null = null;
   let buio = Infinity;
   const tremori: number[] = [];
   for (const [i, m] of s.momenti.entries()) {
     const da = t;
     inizia = i === 0;
-    const silenzio = m.pausa ?? (m.dice ? (i === 0 ? PRIMA : parlava === m.chi ? CONTINUA : RISPONDE) : i === 0 ? PRIMA : 0.9);
+    // un movimento muto senza «pausa» si prende il tempo che gli serve
+    const serve = m.dice ? 0 : Math.max(0, ...[m, ...(m.mentre ?? [])].map((a) => GESTI[a.gesto ?? "niente"].mossa?.lunga ?? 0));
+    const silenzio = m.pausa ?? (serve ? serve + 0.4 : m.dice ? (i === 0 ? PRIMA : parlava === m.chi ? CONTINUA : RISPONDE) : i === 0 ? PRIMA : 0.9);
     const inizio = da + silenzio;
     const dura = m.dice ? m.dura ?? quantoDura(m.chi!, m.dice, m.voce) : 0;
     const fine = inizio + dura;
@@ -208,12 +218,12 @@ export function componiScena(s: ScenaScritta, seme: number, daDove = 0): { /** d
     if (m.dice) {
       const chi = m.chi!;
       const primo = parlava !== chi;
-      battute.push({ chi: id(chi), t: inizio, dura, testo: m.dice, piano: m.voce === "piano" });
+      battute.push({ chi: id(chi), t: inizio, dura, testo: m.dice, piano: m.voce === "piano", ...(m.bocca ? { bocca: m.bocca } : {}) });
       righe.push({ t: inizio, dura, chi, testo: m.dice, momento: i, voce: m.voce });
       if (primo) {
         // risponde a chi ha parlato prima; se comincia lui, parla davanti a sé
         if (!fissi.has(chi)) guarda(chi, parlava ?? "davanti", via, 0.8);
-        for (const c of qui) if (c.chi !== chi && c.chi !== "bici" && !fissi.has(c.chi)) guarda(c.chi, chi, inizio + SEGUE[c.chi].tardi * (0.8 + 0.5 * r()));
+        for (const c of qui) if (c.chi !== chi && c.chi !== "bici" && !fissi.has(c.chi)) guarda(c.chi, chi, inizio + segue(c.chi).tardi * (0.8 + 0.5 * r()));
       }
       // se dormiva, parlare lo sveglia
       if (chi === "gallo" && m.gesto !== "si_addormenta") { const s = sonni[sonni.length - 1]; if (s && s.a === Infinity) s.a = via; }
@@ -233,7 +243,7 @@ export function componiScena(s: ScenaScritta, seme: number, daDove = 0): { /** d
   const g = qui.find((c) => c.chi === "gallo");
   const va = L.si_va ? laVia(daDove, dura, g ? { avanti: g.P.z, lato: g.P.x } : null, soste) : null;
   const attori: Attore[] = qui.filter((c) => c.base).map((c, i): Attore => {
-    const P = (CHI[c.chi] as { P: Attore["P"] }).P;
+    const P = CHI[c.chi].P!;
     const B = c.base!;
     const q = dado(seme * 7 + i * 13);
     const M = [{ t: -9, yaw: 0, pitch: 0, occhi: [0, 0.05] as const }, ...mire.get(c.chi)!].sort((a, b) => a.t - b.t);
@@ -247,7 +257,7 @@ export function componiScena(s: ScenaScritta, seme: number, daDove = 0): { /** d
       return { ...p, pitch: p.pitch - 0.05 * e * e * (3 - 2 * e) };
     };
     const F = facce.get(c.chi)!;
-    const riposo = c.chi === "signore" ? -0.15 : 0.04;
+    const riposo = CHI[c.chi].riposo ?? 0.04;
     const Q = F.map(([x, n]) => { const f: { che: string; sorriso?: number; ciglio?: readonly [number, number]; cruccio?: number; chiuso?: number } = FACCE[n]; return [x, { sorriso: f.sorriso ?? riposo, a: f.ciglio?.[0] ?? 0, b: f.ciglio?.[1] ?? 0, cruccio: f.cruccio ?? 0, chiuso: f.chiuso ?? 0 }] as const; });
     const T = (x: number) => { const p = testa(x); return { yaw: p.yaw - B.testa.yaw, pitch: p.pitch - B.testa.pitch }; };
     const sella = va && c.P.bici ? pedala(va.S, c.P.z, c.P.x) : null;
@@ -255,7 +265,7 @@ export function componiScena(s: ScenaScritta, seme: number, daDove = 0): { /** d
       : sella ? { posa: (x) => inBici(sella(x), T(x)), dove: (x) => sella(x).dove }
       : { posa: camminano(P, fatti.get(c.chi)!, T), cammino: cammino(P, va.S, PARTE, c.P.z, c.P.x) };
     return {
-      P, x: c.P.x, z: c.P.z, yaw: c.P.yaw, ...come, seme: [14, 5, 22][["illpolli", "signore", "ragazza"].indexOf(c.chi)] ?? 9 + i,
+      P, x: c.P.x, z: c.P.z, yaw: c.P.yaw, ...come, seme: CHI[c.chi].seme ?? 9 + i,
       gesti: gesti.get(c.chi)!, lattina: c.lattina ? 1 : undefined, sospesa: sospese.get(c.chi),
       viso: (x) => {
         const f = pose(Q, x);
@@ -285,10 +295,10 @@ export function componiScena(s: ScenaScritta, seme: number, daDove = 0): { /** d
   }
   const inizi = [...mire.values()].flatMap((M) => M.map((m) => m.t));
   const facceMosse = [...facce.values()].flatMap((F) => F.slice(1).map(([x]) => x));
-  const manoMosse = [...fatti.values(), ...gesti.values()].flatMap((F) => F.flatMap((f) => [f.t, f.t + f.dura]));
+  const manoMosse = [...fatti.values(), ...gesti.values()].flatMap((F) => F.flatMap((f) => [f.t, f.t + f.dura, ...("mossa" in f && f.mossa ? quandoSiMuove(f.mossa, f.dura).map((x) => f.t + x) : [])]));
   return {
-    dura, righe, momenti, arrivano: va?.finisce,
-    rumori: va ? rumori(va, qui.filter((c) => c.base).map((c) => ({ P: (CHI[c.chi] as { P: Attore["P"] }).P, avanti: c.P.z, lato: c.P.x, bici: !!c.P.bici })), soste, dura) : undefined,
+    dura, righe, momenti, pose: pose_, arrivano: va?.finisce,
+    rumori: va ? rumori(va, qui.filter((c) => c.base).map((c) => ({ P: CHI[c.chi].P!, avanti: c.P.z, lato: c.P.x, bici: !!c.P.bici })), soste, dura) : undefined,
     scena: {
       alba, corre: va ? [[0, dura]] : undefined, luogo: L.luogo, attori, comparse, battute,
       mosse: [...inizi, ...facceMosse, ...manoMosse, ...mosseGallo, ...battute.map((b) => b.t - 0.28)].sort((a, b) => a - b),
@@ -308,6 +318,8 @@ export function componiScena(s: ScenaScritta, seme: number, daDove = 0): { /** d
 // ------------------------------------------------------------------ tutto il corto --
 /** Il corto intero: l'apertura dall'alto, poi le scene una dopo l'altra con uno stacco netto. Il copione dev'essere già passato da `controlla`. */
 export function componi(C: Copione): Corto {
+  const { K } = conNuovi(C.nuovi);
+  const LUOGHI = K.luoghi;
   const pezzi: Pezzo[] = [];
   let da = 0;
   /** dove si cammina: il punto a cui erano arrivati */
@@ -320,12 +332,20 @@ export function componi(C: Copione): Corto {
     const V = LUOGHI[s.luogo].si_va;
     // si riparte da dove si era, se la strada che resta basta
     const inizio = V ? (s.parte_da ? V[s.parte_da] : !Number.isNaN(strada) && bastaPer(strada) > 1.3 * s.momenti.reduce((t, m) => t + (m.pausa ?? RISPONDE) + (m.dice ? m.dura ?? quantoDura(m.chi!, m.dice, m.voce) : 0), 4) ? strada : Object.values(V)[0]) : 0;
-    const { scena, dura: d, righe, momenti, arrivano, rumori } = componiScena(s, i + 1, inizio);
+    const { scena, dura: d, righe, momenti, pose, arrivano, rumori } = componiScena(s, i + 1, K, inizio);
     if (arrivano !== undefined) strada = arrivano;
     // si contano fotogrammi interi: se no il suono e le immagini scivolano
     const dura = Math.ceil(d * 24) / 24;
-    pezzi.push({ da, dura, scena, righe, momenti, luogo: s.luogo, rumori });
+    pezzi.push({ da, dura, scena, righe, momenti, luogo: s.luogo, rumori, pose });
     da += dura;
   });
   return { titolo: C.titolo, dura: da, pezzi };
+}
+/** I secondi da far vedere prima di girare: il titolo, ogni battuta a metà, ogni silenzio; di un movimento nuovo, tutte le pose. */
+export function provini(C: Corto): { t: number; testo: string }[] {
+  return C.pezzi.flatMap((p) => (p.apertura ? [{ t: p.da + p.dura * 0.27, testo: p.apertura.titolo }] : p.momenti.flatMap(([a, b], i) => {
+    const r = p.righe.find((x) => x.momento === i);
+    const pose = r ? [] : (p.pose ?? []).filter((q) => q.t >= a && q.t < b);
+    return pose.length ? pose.map((q) => ({ t: p.da + q.t, testo: q.testo })) : [{ t: p.da + (r ? r.t + r.dura * 0.6 : (a + b) / 2), testo: r?.testo ?? "(silenzio)" }];
+  })));
 }

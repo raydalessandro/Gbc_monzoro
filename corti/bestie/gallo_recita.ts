@@ -6,7 +6,7 @@
 
 import { batti, clamp, dado, lerp, rampa } from "../motore/numeri";
 import { type V3, piu, tra } from "../motore/solido/vet";
-import type { Battuta } from "../grammatica";
+import { type Battuta, CIFRE, daVoce } from "../grammatica";
 import type { PosaGallo } from "./gallo";
 
 /** Una posa tenuta: quando ci arriva, e com'è. Lui non ci scivola: ci scatta. */
@@ -18,23 +18,33 @@ const [SCATTO, GIRO] = [0.075, 0.34];
 
 // ------------------------------------------------------------------ le parole --
 const APRE: Record<string, number> = { a: 0.95, à: 1, e: 0.62, è: 0.8, é: 0.62, o: 0.66, ò: 0.8, i: 0.34, ì: 0.45, u: 0.3, ù: 0.4 };
-const pesa = (c: string): number => (APRE[c] ? 1 : /[.!?]/.test(c) ? 3.4 : /[,:;]/.test(c) ? 2.6 : c === " " ? 0.35 : 0.55);
+const peso = (c: string): number => (APRE[c] ? 1 : /[.!?]/.test(c) ? 3.4 : /[,:;]/.test(c) ? 2.6 : c === " " ? 0.35 : 0.55);
 interface Lettera { t: number; apre: number }
 interface Parola { t: number; testo: string; dopo: string }
+/** Con la voce registrata le parole cadono dove si sente parlare, non nelle pause: da 0–1 del testo al secondo della battuta. */
+function dove(b: Battuta): (u: number) => number {
+  if (!b.bocca) return (u) => b.dura * u;
+  const S = [0];
+  for (const c of b.bocca) S.push(S[S.length - 1] + (c > "1" ? 1 : 0));
+  const tutto = S[S.length - 1];
+  return (u) => { const q = u * tutto; const i = Math.max(1, S.findIndex((s) => s >= q)); return Math.min(b.dura, (i - 1 + (q - S[i - 1]) / Math.max(1, S[i] - S[i - 1])) / CIFRE); };
+}
 /** Il tempo di ogni lettera e di ogni parola dentro la battuta: le vocali durano, le virgole si sentono. */
 function dizione(b: Battuta): { lettere: Lettera[]; parole: Parola[] } {
   const C = [...b.testo.toLowerCase().replace(/[.!?]+$/, "")];
+  const pesa = b.bocca ? (c: string) => (/[.!?,:;]/.test(c) ? 0.1 : peso(c)) : peso;
   const tutto = C.reduce((a, c) => a + pesa(c), 0);
+  const quando = dove(b);
   const r = dado(Math.round(b.t * 100) + C.length);
   const lettere: Lettera[] = [{ t: b.t, apre: 0 }];
   const parole: Parola[] = [];
   let [x, forza, prima] = [0, 1, " "];
   for (const [i, c] of C.entries()) {
-    const t = b.t + (b.dura * (x + pesa(c) / 2)) / tutto;
+    const t = b.t + quando((x + pesa(c) / 2) / tutto);
     if (/[\s,.:;]/.test(prima) && /[^\s,.:;]/.test(c)) {
       const coda = C.slice(i).join("");
       const testo = coda.match(/^[^\s,.:;]+/)![0];
-      parole.push({ t: b.t + (b.dura * x) / tutto, testo, dopo: coda[testo.length] ?? "" });
+      parole.push({ t: b.t + quando(x / tutto), testo, dopo: coda[testo.length] ?? "" });
       forza = 0.72 + 0.28 * r();
     }
     lettere.push({ t, apre: (APRE[c] ?? (/[pbm,.:;]/.test(c) ? 0 : 0.14)) * forza });
@@ -49,6 +59,7 @@ export function becco(B: readonly Battuta[], chi: string): (t: number) => number
   const nudo = (L: readonly Lettera[], t: number): number => { const i = L.findIndex((l) => l.t > t); return i <= 0 ? 0 : lerp(L[i - 1].apre, L[i].apre, (t - L[i - 1].t) / Math.max(1e-6, L[i].t - L[i - 1].t)); };
   return (t) => {
     const m = mie.find(({ b }) => t >= b.t && t < b.t + b.dura);
+    if (m?.b.bocca) return daVoce(m.b.bocca, t - m.b.t);
     // un becco non fa in tempo a dire ogni lettera: si vede la sillaba
     return m ? [-0.035, 0, 0.035].reduce((a, d) => a + nudo(m.L, t + d), 0) / 3 : 0;
   };

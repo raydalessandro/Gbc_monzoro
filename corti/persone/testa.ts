@@ -8,6 +8,7 @@ import { type Colore, type Maglia, type Modo, colore, mescola } from "../motore/
 import type { PosaPersona, Tratti } from "../motore/solido/persona/posa";
 import type { Scheletro } from "../motore/solido/persona/scheletro";
 import { type V3, croce, dopo, gira, giroY, giroZ, lungoLinea, lungoY, meno, morbida, per, piu, tra, unita } from "../motore/solido/vet";
+import { LETTERE } from "./lettere";
 import { BARBA, CAPELLI, CAPPELLO, LACCI, MONTATURA, ORECCHIE, SEGNO, VISIERA } from "./pezzi";
 import type { Paesano } from "./scheda";
 
@@ -84,8 +85,9 @@ function tinte(P: Paesano): (u: number) => Colore {
 const attacco = (b: number, stempiati: number, basetta: number) => lungoLinea([[0, 0.86 + 0.08 * stempiati], [0.3, 0.88 + 0.14 * stempiati], [0.62, 0.8 + 0.34 * stempiati], [0.95, 0.5 + 0.22 * stempiati], [1.12, basetta + 0.08], [1.27, basetta], [1.42, 0.3], [1.7, 0.22], [1.9, -0.28], [2.3, -0.7], [Math.PI, -0.86]], b);
 
 /** I capelli corti, pettinati indietro. */
-function corti(m: Maglia, P: Paesano, U: number, da: number): void {
-  const { stempiati = 0, folti = 1 } = P.testa;
+function corti(m: Maglia, P: Paesano, U: number, slot: number, da: number): void {
+  const { stempiati = 0, rasati } = P.testa;
+  const folti = rasati ? 0.6 : P.testa.folti ?? 1;
   const r = dado(P.ciuffi);
   const col = tinte(P);
   const bianco = colore(P.testa.tempie ?? P.tinte.capelli);
@@ -93,7 +95,8 @@ function corti(m: Maglia, P: Paesano, U: number, da: number): void {
   const orlo = (a: number) => attacco(giroDi(a), stempiati, -0.12);
   /** le tempie e la nuca sono più chiare della cima */
   const tinta = (d: V3, k: number): Colore => mescola(col(k), mescola(biancoScuro, bianco, k), clamp((0.86 - unita(d)[1]) * 1.9) * clamp((1.05 - unita(d)[2]) * 2.2));
-  m.foglio(110, 18, (u, v) => { const a = u * TAU; return per(cute(tra(verso(a, orlo(a) + 0.05 * clamp((1.1 - giroDi(a)) * 4)), [0, 1, -0.25], v), 0.03 * folti * Math.min(1, v * 6)), U); }, { con: "capelli", id: da + CAPELLI, col: (u, v) => { const a = u * TAU; return tinta(tra(verso(a, orlo(a)), [0, 1, -0.25], v), 0.72); } }, { tondo: true, riposo: (u, v) => [u * 0.3, v * 0.12, 0] });
+  m.foglio(110, 18, (u, v) => { const a = u * TAU; return per(cute(tra(verso(a, orlo(a) + (rasati ? 0 : 0.05) * clamp((1.1 - giroDi(a)) * 4)), [0, 1, -0.25], v), 0.03 * folti * Math.min(1, v * (rasati ? 20 : 6))), U); }, { con: rasati ? "liscio" : "capelli", id: rasati ? 240 + slot : da + CAPELLI, col: (u, v) => { const a = u * TAU; if (rasati) return mescola(colore(P.tinte.pelle), colore(P.tinte.capelli), 0.42 * clamp(v * 7)); return tinta(tra(verso(a, orlo(a)), [0, 1, -0.25], v), 0.72); } }, { tondo: true, riposo: (u, v) => [u * 0.3, v * 0.12, 0] });
+  if (rasati) return;
   // a file, dalla nuca verso la fronte: ogni ciocca copre la radice di quella dietro
   const NODO: V3 = [0, 0.55, -1];
   for (let fila = 7; fila >= 0; fila--) {
@@ -273,20 +276,17 @@ function cappello(m: Maglia, P: Paesano, U: number, da: number): void {
   });
 }
 
-/** Le lettere che il ricamo sa fare: larghezza e tratti, alte 1. */
-const LETTERE: Record<string, { largo: number; tratti: Linea[] }> = {
-  I: { largo: 0, tratti: [[[0, 0], [0, 1]]] },
-  L: { largo: 0.28, tratti: [[[0, 1], [0, 0], [0.28, 0]]] },
-  O: { largo: 0.42, tratti: [Array.from({ length: 21 }, (_, i) => { const a = (i / 20) * TAU; const [c, d] = [Math.sin(a), Math.cos(a)]; return [0.21 + 0.21 * Math.sign(c) * Math.abs(c) ** 0.75, 0.5 + 0.5 * Math.sign(d) * Math.abs(d) ** 0.75] as const; })] },
-  P: { largo: 0.36, tratti: [[[0, 0], [0, 1], [0.18, 1], [0.32, 0.93], [0.36, 0.74], [0.32, 0.55], [0.18, 0.48], [0, 0.48]]] },
-};
 /** Una scritta ricamata in rilievo, senza riga d'inchiostro attorno (ha il numero della tela), così si legge anche da lontano: ogni tratto è un cordone di filo mezzo affondato nella tela. `su` porta (x, altezza, stacco) sul cappellino. */
 function ricamo(m: Maglia, testo: string, filo: Colore, id: number, U: number, su: (x: number, h: number, f: number) => V3): void {
-  const [alta, base, grosso, aria] = [0.56, 0.23, 0.036, 0.215];
+  const aria = 0.215;
   const larghe = [...testo].map((c) => { const l = LETTERE[c]; if (!l) throw new Error(`il ricamo non sa fare la lettera ${c}`); return l.largo; });
   // ai lati la tela gira via e le lettere si stringono: lì ci vuole più aria
-  const vuoti = larghe.slice(1).map((_, i) => aria + 0.13 * Math.abs((2 * i) / (testo.length - 2) - 1) ** 2);
-  let x = -((larghe.reduce((a, b) => a + b, 0) + vuoti.reduce((a, b) => a + b, 0)) * alta) / 2;
+  const vuoti = larghe.slice(1).map((_, i) => aria + 0.13 * Math.abs((2 * i) / Math.max(1, testo.length - 2) - 1) ** 2);
+  const lunga = larghe.reduce((a, b) => a + b, 0) + vuoti.reduce((a, b) => a + b, 0);
+  // sul davanti del cappellino ci sta poco più di due mezze larghezze: una scritta lunga si fa più piccola
+  const alta = Math.min(0.56, 2.15 / lunga);
+  const [base, grosso] = [0.23 + (0.56 - alta) * 0.4, 0.036 * Math.max(0.62, alta / 0.56)];
+  let x = (-lunga * alta) / 2;
   [...testo].forEach((c, i) => {
     for (const T of LETTERE[c].tratti) {
       // punti fitti, così il cordone segue la curva e gli angoli restano netti
@@ -297,10 +297,9 @@ function ricamo(m: Maglia, testo: string, filo: Colore, id: number, U: number, s
   });
 }
 /** Le basette e i capelli che scappano da sotto il cappellino, dietro le orecchie, e si arricciano sul collo. */
-function dietro(m: Maglia, P: Paesano, U: number, da: number): void {
+function dietro(m: Maglia, P: Paesano, U: number, da: number, L = P.testa.dietro as number): void {
   const r = dado(P.ciuffi + 5);
   const col = tinte(P);
-  const L = P.testa.dietro as number;
   m.foglio(48, 8, (u, v) => { const a = lerp(1.45, TAU - 1.45, u); return per(cute(verso(a, lerp(0.3, -0.5, v)), 0.02), U); }, { con: "capelli", id: da + CAPELLI, col: col(0.35) }, { riposo: (u, v) => [u * 0.3, v * 0.1, 0] });
   for (let i = 0; i < 60; i++) {
     const a = lerp(1.62, TAU - 1.62, (i + 0.6 * r()) / 60);
@@ -367,7 +366,7 @@ export function testa(m: Maglia, P: Paesano, U: number, slot: number, da: number
     }
     if (P.testa.cappello) { cappello(m, P, U, da); if (P.testa.dietro) dietro(m, P, U, da); }
     else if (P.testa.lunghi) raccolti(m, P, U, da);
-    else corti(m, P, U, da);
+    else { corti(m, P, U, slot, da); if (P.testa.sciolti) dietro(m, P, U, da, P.testa.sciolti); }
     if (P.testa.barba) barba(m, P, U, da);
     if (P.testa.barbaLunga) barbaLunga(m, P, U, da);
     if (P.testa.occhiali) occhiali(m, P, U, da);

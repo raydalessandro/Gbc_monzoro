@@ -167,15 +167,15 @@ function parcheggio(m: Maglia, acceso: boolean, giorno = false): void {
 }
 
 /** Il sole viene su dai campi, dove guardano loro: in faccia a chi è seduto. */
-const ALBEGGIA: Ora = {
+export const ALBEGGIA: Ora = {
   sole: unita([0.42, 0.24, 0.86]), luce: [0.44, 0.45, 0.56], ombra: [0.33, 0.38, 0.55], terra: [0.24, 0.26, 0.36],
   cielo: { alto: [0.2, 0.29, 0.48], basso: [0.6, 0.55, 0.6], nuvole: [0.62, 0.5, 0.58], quante: 0.4 }, aria: { colore: [0.42, 0.47, 0.6], metri: 260 }, alone: 0,
 };
-const MATTINA: Ora = {
+export const MATTINA: Ora = {
   sole: unita([0.36, 0.52, 0.8]), luce: [1.2, 1.04, 0.84], ombra: [0.56, 0.6, 0.72], terra: [0.52, 0.48, 0.44],
   cielo: { alto: [0.42, 0.61, 0.78], basso: [0.9, 0.84, 0.72], nuvole: [1, 0.95, 0.87], quante: 0.45 }, aria: { colore: [0.76, 0.79, 0.79], metri: 420 }, alone: 0,
 };
-const fraOre = (a: Ora, b: Ora, k: number): Ora => ({
+export const fraOre = (a: Ora, b: Ora, k: number): Ora => ({
   sole: unita(tra(a.sole, b.sole, k)), luce: mescola(a.luce, b.luce, k), ombra: mescola(a.ombra, b.ombra, k), terra: mescola(a.terra, b.terra, k), alone: 0,
   cielo: { alto: mescola(a.cielo.alto, b.cielo.alto, k), basso: mescola(a.cielo.basso, b.cielo.basso, k), nuvole: mescola(a.cielo.nuvole, b.cielo.nuvole, k), quante: lerp(a.cielo.quante, b.cielo.quante, k) },
   aria: { colore: mescola(a.aria.colore, b.aria.colore, k), metri: lerp(a.aria.metri, b.aria.metri, k) },

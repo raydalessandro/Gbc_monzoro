@@ -12,6 +12,7 @@ Corti animati nello stesso paese del gioco. Questa cartella sta in piedi da sola
 | `movimenti/` | camminare, pedalare, zampettare |
 | `grammatica.ts` | le regole che fanno riconoscere un corto di Monzoro |
 | `copione/` | un corto è un file di soli dati. `catalogo.ts` è l'elenco di ciò che esiste, `formato.ts` lo controlla, `componi.ts` lo mette in scena |
+| `nuovi/` | personaggi, movimenti e luoghi che gli amici si fanno da soli, scritti a dati dentro il copione: chi li legge li controlla uno per uno e non esegue mai niente. Per entrare nel catalogo di tutti passano da Ray |
 | `officina/` | la pagina che gira un corto nel browser, coi suoni |
 | `mcp/` | il server a cui si collega un Claude: dà catalogo, regole, controllo e comandi, non esegue niente |
 | `scene/` | le scene di prova, e `gira.ts` che gira da terminale |
@@ -20,6 +21,7 @@ Corti animati nello stesso paese del gioco. Questa cartella sta in piedi da sola
 npm ci
 npm run check                                   # prove e tipi
 npm run gira -- copione/esempi/il-pullman.json  # esce out/il-pullman/corto.mp4 (servono ffmpeg e Playwright con Chromium)
+npm run gira -- corto.json --prova tutte         # solo un fotogramma per battuta, in un foglio
 npm run prova-sito                              # pagina e server su questo computer
 npm run sito                                    # la forma che Vercel mette online
 ```

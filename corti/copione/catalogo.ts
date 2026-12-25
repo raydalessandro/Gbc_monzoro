@@ -14,6 +14,7 @@ import { LUOGHI as SULLA_PIANTA } from "../luoghi/pianta";
 import { RIPRESE as DELLA_TETTOIA, TETTOIA } from "../luoghi/tettoia";
 import { ILLPOLLI } from "../persone/illpolli";
 import { RAGAZZA, SIGNORE } from "../persone/prime_due";
+import type { Mossa } from "../nuovi/movimenti";
 import type { Paesano } from "../persone/scheda";
 
 // ------------------------------------------------------------------ chi --
@@ -24,12 +25,17 @@ export interface Chi {
   /** le persone; il gallo e la bici si disegnano da sé */
   P?: Paesano;
   parla: boolean;
+  /** chi ascolta: quanto ci va con la testa (il resto lo fanno gli occhi), e dopo quanto se ne accorge */
+  segue?: { testa: number; tardi: number };
+  /** gli angoli della bocca quando non fa niente, e il seme delle sue piccole mosse */
+  riposo?: number;
+  seme?: number;
 }
 export const CHI = {
-  illpolli: { P: ILLPOLLI, parla: true, che: "Trentenne curvo, barba lunga castana, occhi chiari, cappellino con scritto ILLPOLLI. Ha una bici elettrica nera.", carattere: "Spiega la vita agli altri e se ne dimentica un pezzo. Fa sempre lo stesso gesto: pollice, indice e medio spalancati." },
-  signore: { P: SIGNORE, parla: true, che: "Sessantenne robusto, barba bianca, occhiali, cardigan verde. Dietro le lenti gli occhi sono rossi, e al buio si vedono solo quelli.", carattere: "Parla poco e chiude lui. Dice cose enormi come se leggesse la lista della spesa. Non si gira quasi mai: muove gli occhi." },
-  ragazza: { P: RAGAZZA, parla: true, che: "Ventisei anni, capelli lunghi scuri, felpa ocra, mani in tasca, BOH tatuato in faccia.", carattere: "Una parola sola quando ne servirebbero dieci. Smonta gli altri senza alzare la voce." },
-  gallo: { parla: true, che: "Un gallo vero, con le occhiaie. Che parli non stupisce nessuno.", carattere: "Sfacciato, parla tantissimo. Sembra che stia per dire una cosa complicatissima, poi è una banalità, ed è geniale." },
+  illpolli: { P: ILLPOLLI, segue: { testa: 0.75, tardi: 0.3 }, seme: 14, parla: true, che: "Trentenne curvo, barba lunga castana, occhi chiari, cappellino con scritto ILLPOLLI. Ha una bici elettrica nera.", carattere: "Spiega la vita agli altri e se ne dimentica un pezzo. Fa sempre lo stesso gesto: pollice, indice e medio spalancati." },
+  signore: { P: SIGNORE, segue: { testa: 0.22, tardi: 0.85 }, riposo: -0.15, seme: 5, parla: true, che: "Sessantenne robusto, barba bianca, occhiali, cardigan verde. Dietro le lenti gli occhi sono rossi, e al buio si vedono solo quelli.", carattere: "Parla poco e chiude lui. Dice cose enormi come se leggesse la lista della spesa. Non si gira quasi mai: muove gli occhi." },
+  ragazza: { P: RAGAZZA, segue: { testa: 0.5, tardi: 0.5 }, seme: 22, parla: true, che: "Ventisei anni, capelli lunghi scuri, felpa ocra, mani in tasca, BOH tatuato in faccia.", carattere: "Una parola sola quando ne servirebbero dieci. Smonta gli altri senza alzare la voce." },
+  gallo: { segue: { testa: 0.85, tardi: 0.15 }, parla: true, che: "Un gallo vero, con le occhiaie. Che parli non stupisce nessuno.", carattere: "Sfacciato, parla tantissimo. Sembra che stia per dire una cosa complicatissima, poi è una banalità, ed è geniale." },
   bici: { parla: false, che: "La bici elettrica di illpolli, nera, con le gomme larghe. Sta sul cavalletto.", carattere: "" },
 } as const satisfies Record<string, Chi>;
 export type NomeChi = keyof typeof CHI;
@@ -208,7 +214,7 @@ export const FACCE = {
 } as const satisfies Record<string, { che: string; sorriso?: number; ciglio?: readonly [number, number]; cruccio?: number; chiuso?: number }>;
 export type NomeFaccia = keyof typeof FACCE;
 
-interface Gesto { che: string; /** chi lo sa fare; se manca, tutte le persone */ solo?: readonly NomeChi[]; /** serve la lattina in mano */ lattina?: true; /** solo in piedi */ in_piedi?: true; /** gli servono due mani: niente lattina */ due?: true; /** in sella le mani stanno sul manubrio */ in_sella?: true; /** si fa anche camminando */ in_cammino?: true; /** ha senso solo dove si cammina */ solo_in_cammino?: true }
+export interface Gesto { che: string; /** scritto coi dati, in questo copione */ mossa?: Mossa; /** chi lo sa fare; se manca, tutte le persone */ solo?: readonly string[]; /** serve la lattina in mano */ lattina?: true; /** solo in piedi */ in_piedi?: true; /** gli servono due mani: niente lattina */ due?: true; /** in sella le mani stanno sul manubrio */ in_sella?: true; /** si fa anche camminando */ in_cammino?: true; /** ha senso solo dove si cammina */ solo_in_cammino?: true }
 const DEL_GALLO = ["gallo"] as const;
 export const GESTI = {
   niente: { che: "resta fermo", in_sella: true, in_cammino: true, solo: ["illpolli", "signore", "ragazza", "gallo"] },
@@ -261,3 +267,7 @@ export const VOCE = {
   forte: { che: "gridata", lenta: 0.95 },
 } as const satisfies Record<string, { che: string; lenta: number }>;
 export const IN_MANO = ["lattina"] as const;
+
+/** Tutto quello che un copione può nominare: il catalogo, più quello che il copione si è fatto da sé. */
+export interface Catalogo { chi: Readonly<Record<string, Chi>>; luoghi: Readonly<Record<string, Dove>>; gesti: Readonly<Record<string, Gesto>> }
+export const CATALOGO: Catalogo = { chi: CHI, luoghi: LUOGHI, gesti: GESTI };

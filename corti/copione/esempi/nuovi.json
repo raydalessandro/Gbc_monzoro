@@ -1,0 +1,46 @@
+{
+  "personaggi": {
+    "zia_pina": {
+      "che": "Settantenne piccola e larga, capelli rosa, occhiali e un occhio pesto di cui non parla.",
+      "carattere": "Dolcissima. Racconta le risse come se fossero ricette, con le dosi.",
+      "eta": 72, "alto": 1.56, "corporatura": "robusto", "pelle": "chiara",
+      "viso": { "forma": "tonda", "naso": "piccolo", "occhi": "azzurri", "sopracciglia": "sottili" },
+      "capelli": { "taglio": "corti", "colore": "rosa" },
+      "occhiali": "testa_di_moro",
+      "vestiti": { "sopra": "cardigan", "colore": "prugna", "camicia": "panna", "calzoni": "grafite", "scarpe": "marrone" },
+      "segni": { "occhio_nero": "destra" },
+      "sta": "mani_dietro", "ascolta": "con_calma"
+    }
+  },
+  "movimenti": {
+    "ci_pensa": {
+      "che": "si prende il mento, guarda in su, e poi lascia perdere",
+      "pose": [
+        { "in": 0.7, "tiene": 1.4, "destra": { "dove": "mento" }, "sinistra": { "dove": "petto", "sposta": [-4, -6, 3] }, "testa": { "su": 10, "gira": 12, "pende": 6 } },
+        { "in": 0.6, "tiene": 0.8, "destra": { "dove": "davanti", "dita": "aperte", "palmo_su": true }, "testa": { "su": -8 } }
+      ]
+    }
+  },
+  "luoghi": {
+    "retro_capannone": {
+      "che": "Dietro il capannone, col distributore acceso e il fuoco nel bidone.",
+      "ora": "sera", "terra": "cemento", "sfondo": "capannone",
+      "scritte": [{ "testo": "CHIUSO PER SEMPRE", "x": 2.4, "da_terra": 2.45, "alta": 0.36, "colore": "mattone" }],
+      "pezzi": [
+        { "cosa": "muretto", "x": 0, "z": -0.6 },
+        { "cosa": "distributore", "x": -2.6, "z": -1.6, "gira": 15, "colore": "bordeaux" },
+        { "cosa": "bidone", "x": 1.9, "z": 0.4 },
+        { "cosa": "cassonetto", "x": 3.9, "z": -2, "gira": -12 },
+        { "cosa": "lattine", "x": 0.6, "z": 0.9 }
+      ],
+      "posti": {
+        "al_distributore": { "x": -1.7, "z": -0.7, "gira": 20, "che": "in piedi accanto al distributore" },
+        "al_fuoco": { "x": 2.75, "z": 0.1, "gira": -45, "che": "in piedi accanto al fuoco" }
+      },
+      "inquadrature": {
+        "largo": { "guarda": [0, -0.3], "largo": 7.4, "che": "tutto il posto e chi c'è" },
+        "fuoco": { "guarda": [1.9, 0], "largo": 3.3, "che": "chi sta al fuoco, a mezza figura" }
+      }
+    }
+  }
+}

@@ -1,13 +1,14 @@
 // persone/viso.ts — la faccia dipinta: quella del corpo comune, più i segni dell'età. Gira nel browser.
 
 import { clamp, lerp, rgba } from "../motore/numeri";
+import { colore } from "../motore/solido/maglia";
 import type { Persona, Tratti, Viso } from "../motore/solido/persona/posa";
 import { dipingiViso, segno } from "../motore/solido/persona/viso";
 import type { Paesano } from "./scheda";
 
 /** I segni che rendono strano uno di Monzoro: occhi rossi, occhiaie, scritte, anelli. */
 function segni(c: CanvasRenderingContext2D, P: Paesano, V: Viso, ox: number, oy: number, lato: number): void {
-  const { rossi = 0, occhiaie = 0, scritta, anello } = P.testa;
+  const { rossi = 0, occhiaie = 0, scritta, anello, cerotto, livido } = P.testa;
   const k = lato / 2.7;
   const { occhi: O, naso: N } = P.tratti as Tratti;
   c.save();
@@ -31,6 +32,24 @@ function segni(c: CanvasRenderingContext2D, P: Paesano, V: Viso, ox: number, oy:
       c.clip();
       c.translate(0, -O.h * 0.8);
       c.scale(O.w * 1.25, 0.2);
+      c.fillStyle = g;
+      c.fillRect(-1, -1, 2, 2);
+      c.restore();
+    }
+    if (livido === s) {
+      c.save();
+      c.globalCompositeOperation = "multiply";
+      c.scale(1, 0.86);
+      const g = c.createRadialGradient(0, 0, O.h, 0, -0.04, 0.4);
+      g.addColorStop(0, rgba("#6a3f86", 0.75));
+      g.addColorStop(0.62, rgba("#8a5a86", 0.55));
+      g.addColorStop(0.85, rgba("#b9a25a", 0.3));
+      g.addColorStop(1, rgba("#b9a25a", 0));
+      // l'occhio resta pulito: si dipinge attorno
+      c.beginPath();
+      c.rect(-1, -1, 2, 2);
+      c.ellipse(0, 0, O.w, O.h * Math.max(0.25, apre), 0, 0, Math.PI * 2, true);
+      c.clip();
       c.fillStyle = g;
       c.fillRect(-1, -1, 2, 2);
       c.restore();
@@ -59,6 +78,24 @@ function segni(c: CanvasRenderingContext2D, P: Paesano, V: Viso, ox: number, oy:
     }
     c.restore();
   }
+  if (cerotto) {
+    c.save();
+    c.translate(cerotto * 0.55, -0.42);
+    c.rotate(cerotto * 0.42);
+    c.fillStyle = rgba("#5b3a26", 0.35);
+    c.beginPath();
+    c.roundRect(-0.215, -0.085, 0.43, 0.16, 0.075);
+    c.fill();
+    c.fillStyle = "#e9c9a2";
+    c.beginPath();
+    c.roundRect(-0.21, -0.07, 0.42, 0.145, 0.07);
+    c.fill();
+    c.fillStyle = "#f3e4cd";
+    c.fillRect(-0.075, -0.065, 0.15, 0.135);
+    c.fillStyle = rgba("#a07a55", 0.8);
+    for (const x of [-0.16, -0.115, 0.115, 0.16]) for (const y of [-0.025, 0.03]) c.fillRect(x - 0.008, y - 0.008, 0.016, 0.016);
+    c.restore();
+  }
   if (scritta) {
     c.save();
     c.translate(scritta.x, scritta.y);
@@ -67,7 +104,8 @@ function segni(c: CanvasRenderingContext2D, P: Paesano, V: Viso, ox: number, oy:
     c.font = `bold ${scritta.alta}px "DejaVu Serif", serif`;
     c.textAlign = "center";
     c.textBaseline = "middle";
-    c.fillStyle = rgba("#1d2b46", 0.9);
+    // sulla pelle scura l'inchiostro blu sparisce: si tatua in bianco
+    c.fillStyle = Math.max(...colore(P.tinte.pelle)) < 0.6 ? rgba("#e6dcc6", 0.8) : rgba("#1d2b46", 0.9);
     c.fillText(scritta.testo, 0, 0);
     c.restore();
   }

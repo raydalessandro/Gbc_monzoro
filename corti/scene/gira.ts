@@ -3,6 +3,7 @@
 //   npx tsx scene/gira.ts lampione --prova 0.5,3,5     solo quei secondi, piccoli, in un foglio
 //   npx tsx scene/gira.ts lampione                     tutto, 1920×1080
 //   npx tsx scene/gira.ts --copione il-pullman.json    un corto scritto coi soli dati (copione/): esce corto.mp4, col suono
+//   … --prova tutte                                          un fotogramma per battuta, e ogni posa dei movimenti nuovi
 //   … --riprendi                                               se si è interrotto: tiene i fotogrammi già disegnati
 //   … --variante sospesa                                       la stessa scena con la sua stranezza, in out/lampione-sospesa/
 
@@ -13,7 +14,7 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { build } from "esbuild";
 import { apriChromium } from "../motore/browser.mjs";
-import { type Corto, componi } from "../copione/componi";
+import { type Corto, componi, provini } from "../copione/componi";
 import { controlla } from "../copione/formato";
 import { FOTOGRAMMI } from "../grammatica";
 import { CAMPIONI, suona } from "../officina/suono";
@@ -26,7 +27,7 @@ if (scritto && !scritto.copione) { for (const { dove, che } of scritto.errori) c
 const corto = scritto?.copione ? componi(scritto.copione) : null;
 const scena = corto ? "corto" : nome_;
 const FUORI = resolve(QUI, "../out", (v.copione ? basename(v.copione, ".json") : scena) + (v.variante && `-${v.variante}`));
-const prova = v.prova?.split(",").map(Number);
+const prova = v.prova === "tutte" && corto ? provini(corto).map((p) => p.t) : v.prova?.split(",").map(Number);
 const cartella = join(FUORI, prova ? "prova" : "disegni");
 if (prova) rmSync(cartella, { recursive: true, force: true });
 mkdirSync(cartella, { recursive: true });

@@ -4,11 +4,13 @@
 
 import type { Vita } from "../motore/solido/persona/vivo";
 import { disegna } from "./corpo";
-import type { Paesano } from "./scheda";
+import type { PosaPersona } from "../motore/solido/persona/posa";
+import type { Paesano, Sta } from "./scheda";
 import { dipinge } from "./viso";
 
 export const SIGNORE: Paesano = {
   id: "signore_barba",
+  sta: "mani_dietro",
   ciuffi: 14,
   cade: 0.3,
   disegna,
@@ -35,6 +37,7 @@ export const SIGNORE: Paesano = {
 /** Una donna adulta, ventisei anni: tutto il gruppo di amici è adulto. */
 export const RAGAZZA: Paesano = {
   id: "ragazza_felpa",
+  sta: "mani_in_tasca",
   ciuffi: 31,
   cade: 0.3,
   disegna,
@@ -58,24 +61,20 @@ export const RAGAZZA: Paesano = {
   veste: { sopra: "felpa", cordini: "#f4ecd8" },
 };
 
-/** Come sta in piedi ognuno: dalla sola sagoma si deve capire chi è. Si passa a `Vita.gesto`. */
-export const STA: Record<string, NonNullable<Vita["gesto"]>> = {
+/** Come sta in piedi chi ha un modo suo, se è alto `H`: dalla sola sagoma si deve capire chi è. */
+export const IN_PIEDI: Partial<Record<Sta, (H: number) => Partial<PosaPersona>>> = {
   // le mani dietro la schiena e la pancia avanti: guarda i lavori degli altri
-  signore_barba: () => {
-    const H = SIGNORE.misure.alto;
-    return { piega: -0.07, avanti: 0.012 * H, testaPitch: 0.1, testaYaw: 0.12, braccia: [
-      { mano: [0.022 * H, 0.55 * H, -0.112 * H], verso: [1, 0, -0.2], pugno: 0.55 },
-      { mano: [-0.03 * H, 0.565 * H, -0.128 * H], verso: [-1, 0, -0.2], pugno: 0.35 },
-    ] };
-  },
+  mani_dietro: (H) => ({ piega: -0.07, avanti: 0.012 * H, testaPitch: 0.1, testaYaw: 0.12, braccia: [
+    { mano: [0.022 * H, 0.55 * H, -0.112 * H], verso: [1, 0, -0.2], pugno: 0.55 },
+    { mano: [-0.03 * H, 0.565 * H, -0.128 * H], verso: [-1, 0, -0.2], pugno: 0.35 },
+  ] }),
   // il peso su una gamba, le mani nella tasca della felpa, la testa piegata
-  ragazza_felpa: () => {
-    const H = RAGAZZA.misure.alto;
-    return { lato: 0.022 * H, pende: 0.075, inclina: -0.11, piega: 0.06, testaRoll: 0.09, testaPitch: 0.02, giu: 0.006 * H, piedi: [
-      { a: [0.05 * H, 0.072 * H, 0], yaw: 0.25 }, { a: [-0.095 * H, 0.072 * H, 0.05 * H], yaw: -0.45 },
-    ], braccia: [
-      { mano: [0.064 * H, 0.606 * H, 0.072 * H], verso: [0.8, -0.2, -0.5], pugno: 0.3 },
-      { mano: [-0.02 * H, 0.606 * H, 0.072 * H], verso: [-0.8, -0.2, -0.5], pugno: 0.3 },
-    ] };
-  },
+  mani_in_tasca: (H) => ({ lato: 0.022 * H, pende: 0.075, inclina: -0.11, piega: 0.06, testaRoll: 0.09, testaPitch: 0.02, giu: 0.006 * H, piedi: [
+    { a: [0.05 * H, 0.072 * H, 0], yaw: 0.25 }, { a: [-0.095 * H, 0.072 * H, 0.05 * H], yaw: -0.45 },
+  ], braccia: [
+    { mano: [0.064 * H, 0.606 * H, 0.072 * H], verso: [0.8, -0.2, -0.5], pugno: 0.3 },
+    { mano: [-0.02 * H, 0.606 * H, 0.072 * H], verso: [-0.8, -0.2, -0.5], pugno: 0.3 },
+  ] }),
 };
+/** Le stesse per le prime due persone, da passare a `Vita.gesto`. */
+export const STA: Record<string, NonNullable<Vita["gesto"]>> = Object.fromEntries([SIGNORE, RAGAZZA].map((P) => [P.id, () => IN_PIEDI[P.sta]!(P.misure.alto)]));

@@ -22,12 +22,21 @@ export function scatto(t: number, mosse: readonly number[]): number {
   return (vivo ? n : n - (n % 2)) / FOTOGRAMMI;
 }
 
-export interface Battuta { chi: string; t: number; dura: number; testo: string; /** detta piano: le parole sullo schermo sono più piccole */ piano?: boolean }
+export interface Battuta { chi: string; t: number; dura: number; testo: string; /** detta piano: le parole sullo schermo sono più piccole */ piano?: boolean; /** l'apertura della bocca nella voce registrata: una cifra da 0 a 9 ogni 40 millesimi */ bocca?: string }
+
+export const CIFRE = 25;
+/** Quanto è aperta la bocca nella voce registrata, a `x` secondi dal principio della battuta. */
+export function daVoce(cifre: string, x: number): number {
+  const n = Math.floor(x * CIFRE - 0.5);
+  const v = (i: number) => Number(cifre[i] ?? 0) / 9;
+  return lerp(v(n), v(n + 1), x * CIFRE - 0.5 - n);
+}
 
 /** La bocca di chi parla: poche forme, sette al secondo, una scivola nell'altra; chiusa nelle pause. */
 export function bocca(B: readonly Battuta[], chi: string, t: number): number {
   const b = B.find((x) => x.chi === chi && t >= x.t && t < x.t + x.dura);
   if (!b) return 0;
+  if (b.bocca) return 0.85 * daVoce(b.bocca, t - b.t);
   const q = (t - b.t) * 7;
   const forma = (n: number) => {
     if (n <= 0 || n >= b.dura * 7 - 0.5) return 0;
@@ -38,6 +47,8 @@ export function bocca(B: readonly Battuta[], chi: string, t: number): number {
   return lerp(forma(Math.floor(q)), forma(Math.floor(q) + 1), morbido(q - Math.floor(q)));
 }
 const morbido = (x: number) => x * x * (3 - 2 * x);
+/** Da una posa all'altra, 0 … 1: un filo di rincorsa, arriva appena oltre e si siede. */
+export const passaggio = (x: number): number => morbido(clamp(x * 1.12)) - 0.05 * Math.sin(clamp(x / 0.3) * Math.PI) + 0.045 * Math.sin(clamp((x - 0.62) / 0.38) * Math.PI);
 
 /**
  * Le pose tenute, in ordine di tempo. Ogni passaggio prende un filo di rincorsa, arriva appena oltre e si siede.
@@ -51,7 +62,6 @@ export function pose<T extends Record<string, number>>(P: readonly (readonly [nu
   const prima = P[i - 1][1];
   return Object.fromEntries(Object.keys(ora).map((k) => {
     const x = clamp((t - da - (dopo.includes(k) ? SEGUE : 0)) / PASSA);
-    const u = morbido(clamp(x * 1.12)) - 0.05 * Math.sin(clamp(x / 0.3) * Math.PI) + 0.045 * Math.sin(clamp((x - 0.62) / 0.38) * Math.PI);
-    return [k, lerp(prima[k], ora[k], u)];
+    return [k, lerp(prima[k], ora[k], passaggio(x))];
   })) as T;
 }

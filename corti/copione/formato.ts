@@ -4,18 +4,23 @@
 
 import { mancano } from "../scene/titolo";
 import { bastaPer } from "./cammino";
-import { ARRIVI, CHI, FACCE, GESTI, IN_MANO, LUCI, LUOGHI, ORE, type NomeChi, type NomeFaccia, type NomeGesto, SGUARDI, STRETTI, VOCE } from "./catalogo";
+import { type Cosa, type Problema, cosa } from "../nuovi/dati";
+import { type Nuovi, conNuovi } from "../nuovi/insieme";
+import { somiglia } from "../nuovi/somiglia";
+import { ARRIVI, type Catalogo, FACCE, IN_MANO, LUCI, ORE, type NomeFaccia, SGUARDI, STRETTI, VOCE } from "./catalogo";
 import { quantoDura } from "./tempi";
 
-export interface Presenza { chi: NomeChi; posto: string; tiene?: "lattina" }
+export interface Presenza { chi: string; posto: string; tiene?: "lattina" }
 /** Quello che uno fa in un momento, oltre a parlare. */
-export interface Azione { chi: NomeChi; gesto?: NomeGesto; guarda?: string; faccia?: NomeFaccia }
+export interface Azione { chi: string; gesto?: string; guarda?: string; faccia?: NomeFaccia }
 export interface Momento extends Partial<Azione> {
   dice?: string;
   /** quanti secondi di silenzio prima (se c'è `dice`), o quanto dura questo momento muto */
   pausa?: number;
   /** quanto dura la battuta, se la voce vera è più lunga o più corta della stima */
   dura?: number;
+  /** l'apertura della bocca nella voce registrata: una cifra da 0 a 9 ogni 40 millesimi. Va insieme a `dura` */
+  bocca?: string;
   /** come la dice; se manca, normale */
   voce?: keyof typeof VOCE;
   /** lo stacco: da quale inquadratura si vede da qui in poi */
@@ -38,41 +43,31 @@ export interface Copione {
   titolo: string;
   /** l'apertura dall'alto: dove arriva e che titolo porta. Senza, arriva sul luogo della prima scena col titolo del corto; `false`: niente apertura */
   apertura?: false | { arriva?: string; titolo?: string };
+  /** i personaggi, i movimenti e i luoghi fatti apposta per questo corto (nuovi/) */
+  nuovi?: Nuovi;
   scene: readonly ScenaScritta[];
 }
-export interface Problema { dove: string; che: string }
-export interface Esito { errori: Problema[]; avvisi: Problema[]; copione: Copione | null }
+export type { Problema };
+/** `K`: tutto quello che il copione può nominare, compreso quello che si è fatto. */
+export interface Esito { errori: Problema[]; avvisi: Problema[]; copione: Copione | null; K: Catalogo }
 
-/** Quante lettere bisogna cambiare per passare da una parola all'altra. */
-function lontane(a: string, b: string): number {
-  let riga = Array.from({ length: b.length + 1 }, (_, i) => i);
-  for (let i = 1; i <= a.length; i++) riga = riga.reduce<number[]>((r, sopra, j) => [...r, j ? Math.min(sopra + 1, r[j - 1] + 1, riga[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)) : i], []);
-  return riga[b.length];
-}
-const pulito = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[\s-]+/g, "_");
-/** Il nome giusto più vicino a quello scritto, se ce n'è uno abbastanza vicino. */
-export function somiglia(nome: string, veri: readonly string[]): string | null {
-  const n = pulito(nome);
-  const m = veri.map((v) => ({ v, d: v.startsWith(n) || n.startsWith(v) ? 1 : lontane(n, v) })).sort((a, b) => a.d - b.d)[0];
-  return m && m.d <= Math.max(2, n.length * 0.34) ? m.v : null;
-}
 const elenco = (veri: readonly string[]) => veri.join(", ");
 const CAMPI = {
-  copione: ["titolo", "apertura", "scene"],
+  copione: ["titolo", "apertura", "nuovi", "scene"],
   apertura: ["arriva", "titolo"],
   scena: ["luogo", "ora", "parte_da", "in_scena", "inquadra", "momenti"],
   presenza: ["chi", "posto", "tiene"],
-  momento: ["chi", "dice", "gesto", "guarda", "faccia", "voce", "pausa", "dura", "inquadra", "luce", "mentre"],
+  momento: ["chi", "dice", "gesto", "guarda", "faccia", "voce", "pausa", "dura", "bocca", "inquadra", "luce", "mentre"],
   azione: ["chi", "gesto", "guarda", "faccia"],
 } as const;
-const DI_GIORNO = Object.entries(LUOGHI).filter(([, l]) => l.luogo.giorno).map(([k]) => k);
-const VOCI = Object.entries(CHI).filter(([, c]) => c.parla).map(([k]) => k);
 export const LUNGA = 110;
-type Cosa = Record<string, unknown>;
-const cosa = (x: unknown): x is Cosa => typeof x === "object" && x !== null && !Array.isArray(x);
 
 export function controlla(dati: unknown): Esito {
-  const errori: Problema[] = [];
+  const { K, problemi } = conNuovi(cosa(dati) ? dati.nuovi : undefined);
+  const { chi: CHI, luoghi: LUOGHI, gesti: GESTI } = K;
+  const DI_GIORNO = Object.entries(LUOGHI).filter(([, l]) => l.luogo.giorno).map(([k]) => k);
+  const VOCI = Object.entries(CHI).filter(([, c]) => c.parla).map(([k]) => k);
+  const errori: Problema[] = [...problemi];
   const avvisi: Problema[] = [];
   const no = (dove: string, che: string) => void errori.push({ dove, che });
   const occhio = (dove: string, che: string) => void avvisi.push({ dove, che });
@@ -89,7 +84,7 @@ export function controlla(dati: unknown): Esito {
   const secondi = (x: unknown, dove: string, che: string, da: number, a: number) => { if (x !== undefined && (typeof x !== "number" || !(x >= da && x <= a))) no(dove, `${che} dev'essere un numero di secondi fra ${da} e ${a}, non ${JSON.stringify(x)}.`); };
   const lettere = (x: unknown, dove: string) => { const M = typeof x === "string" ? mancano(x) : []; if (M.length) no(dove, `nel titolo non sappiamo disegnare ${M.map((c) => `«${c}»`).join(" ")}: usa lettere, numeri e la punteggiatura normale.`); if (typeof x === "string" && x.length > 44) no(dove, `il titolo è di ${x.length} lettere: al massimo 44, se no diventa piccolo.`); };
 
-  if (!cosa(dati)) return { errori: [{ dove: "copione", che: "dev'essere un oggetto JSON con titolo e scene." }], avvisi, copione: null };
+  if (!cosa(dati)) return { errori: [{ dove: "copione", che: "dev'essere un oggetto JSON con titolo e scene." }], avvisi, copione: null, K };
   campi(dati, "copione", "copione");
   if (typeof dati.titolo !== "string" || !dati.titolo.trim()) no("titolo", "manca il titolo del corto.");
   const ap = dati.apertura;
@@ -102,7 +97,7 @@ export function controlla(dati: unknown): Esito {
     }
   }
   if (ap !== false) lettere(cosa(ap) && ap.titolo !== undefined ? ap.titolo : dati.titolo, "titolo");
-  if (!Array.isArray(dati.scene) || !dati.scene.length) { no("scene", "serve almeno una scena."); return { errori, avvisi, copione: null }; }
+  if (!Array.isArray(dati.scene) || !dati.scene.length) { no("scene", "serve almeno una scena."); return { errori, avvisi, copione: null, K }; }
   const prima = cosa(dati.scene[0]) ? LUOGHI[dati.scene[0].luogo as string] : undefined;
   if (ap !== false && prima && !prima.arrivo && !(cosa(ap) && ap.arriva)) occhio("apertura", `sulla pianta di Monzoro «${(dati.scene[0] as Cosa).luogo as string}» non c'è ancora: l'apertura scende sulla panchina. Puoi scegliere un altro arrivo: ${elenco(ARRIVI)}.`);
 
@@ -125,7 +120,7 @@ export function controlla(dati: unknown): Esito {
       if (!fra(p.chi, Object.keys(CHI), dove, "un personaggio")) return void (incerti = true);
       if (dentro.has(p.chi)) return no(dove, `«${p.chi}» c'è già: in una scena ognuno sta in un posto solo.`);
       dentro.set(p.chi, p);
-      if (p.tiene !== undefined && fra(p.tiene, IN_MANO, dove, "una cosa da tenere in mano") && !("P" in CHI[p.chi as NomeChi])) no(dove, `«${p.chi}» non ha le mani.`);
+      if (p.tiene !== undefined && fra(p.tiene, IN_MANO, dove, "una cosa da tenere in mano") && !CHI[p.chi].P) no(dove, `«${p.chi}» non ha le mani.`);
       if (!L || !fra(p.posto, Object.keys(L.posti), dove, `un posto di «${s.luogo as string}»`)) return;
       const P = L.posti[p.posto];
       if (p.chi === "bici" && !P.bici) { const B = Object.entries(L.posti).filter(([, q]) => q.bici).map(([n]) => n); no(dove, B.length ? `la bici qui sta solo in: ${elenco(B)}.` : `in «${s.luogo as string}» la bici non ci sta.`); }
@@ -140,7 +135,7 @@ export function controlla(dati: unknown): Esito {
       if (c === "bici") no(`${qui}, in_scena`, "qui la bici va, e la guida illpolli: metti illpolli in «bici» e togli «bici» dall'elenco.");
       if (p.tiene) no(`${qui}, in_scena`, "camminando la lattina non si tiene.");
     }
-    const persone = [...dentro.keys()].filter((c) => "P" in CHI[c as NomeChi]);
+    const persone = [...dentro.keys()].filter((c) => CHI[c].P);
     const inquadra = (x: unknown, dove: string) => {
       if (!L) return;
       const m = typeof x === "string" ? /^(\w+):(.+)$/.exec(x) : null;
@@ -171,7 +166,7 @@ export function controlla(dati: unknown): Esito {
     let lasciata: Record<string, boolean> = {};
     const azione = (a: Cosa, dove: string) => {
       if (!presente(a.chi, dove)) return;
-      const c = a.chi as NomeChi;
+      const c = a.chi;
       const p = dentro.get(c)!;
       if (c === "bici") return no(dove, "la bici sta ferma: non parla e non fa gesti.");
       if (a.guarda !== undefined && !(typeof a.guarda === "string" && dentro.has(a.guarda))) {
@@ -181,11 +176,11 @@ export function controlla(dati: unknown): Esito {
       if (a.guarda === c) no(dove, `«${c}» non può guardare se stesso.`);
       if (a.faccia !== undefined && fra(a.faccia, Object.keys(FACCE), dove, "una faccia") && c === "gallo") no(dove, "il gallo non ha le facce delle persone: usa i suoi gesti.");
       if (a.gesto === undefined || !fra(a.gesto, Object.keys(GESTI), dove, "un gesto")) return;
-      const G: { che: string; solo?: readonly string[]; lattina?: true; in_piedi?: true; due?: true; in_sella?: true; in_cammino?: true; solo_in_cammino?: true } = GESTI[a.gesto as NomeGesto];
-      const suoi = Object.entries(GESTI).filter(([, g]) => ("solo" in g ? (g.solo as readonly string[]).includes(c) : c !== "gallo")).map(([k]) => k);
+      const G = GESTI[a.gesto];
+      const suoi = Object.entries(GESTI).filter(([k, g]) => k === "niente" || (g.solo ? g.solo.includes(c) : c !== "gallo")).map(([k]) => k);
       if (!suoi.includes(a.gesto)) return no(dove, `«${a.gesto}» non è un gesto di «${c}». I suoi sono: ${elenco(suoi)}.`);
       const P = L?.posti[p.posto as string];
-      if (L?.si_va && !G.in_cammino) return no(dove, `«${a.gesto}» camminando non si fa. Si può: ${elenco(Object.entries(GESTI).filter(([k, g]) => suoi.includes(k) && "in_cammino" in g).map(([k]) => k))}.`);
+      if (L?.si_va && !G.in_cammino) return no(dove, `«${a.gesto}» camminando non si fa. Si può: ${elenco(Object.entries(GESTI).filter(([k, g]) => suoi.includes(k) && g.in_cammino).map(([k]) => k))}.`);
       if (L && !L.si_va && G.solo_in_cammino) return no(dove, `«${a.gesto}» si fa solo dove camminano: ${elenco(Object.entries(LUOGHI).filter(([, l]) => l.si_va).map(([k]) => k))}.`);
       if (L?.si_va && P?.bici && a.gesto !== "niente") return no(dove, "pedalando illpolli tiene il manubrio: può solo guardare e parlare.");
       if (a.gesto === "resta_indietro") { if (fermo) no(dove, "il gallo è già rimasto indietro."); fermo = true; }
@@ -193,10 +188,10 @@ export function controlla(dati: unknown): Esito {
       if (a.gesto === "si_addormenta" || a.gesto === "dorme") dorme = true;
       else if (a.gesto === "apre_un_occhio") { if (!dorme) no(dove, "il gallo è sveglio: prima serve «dorme» o «si_addormenta»."); }
       else if (c === "gallo" && a.gesto !== "niente") dorme = false;
-      if (P?.bici && !G.in_sella) no(dove, `in sella illpolli tiene il manubrio: può fare solo ${elenco(Object.entries(GESTI).filter(([k, g]) => suoi.includes(k) && "in_sella" in g).map(([k]) => k))}.`);
+      if (P?.bici && !G.in_sella) no(dove, `in sella illpolli tiene il manubrio: può fare solo ${elenco(Object.entries(GESTI).filter(([k, g]) => suoi.includes(k) && g.in_sella).map(([k]) => k))}.`);
       if (G.in_piedi && P?.seduta !== undefined) no(dove, `«${a.gesto}» si fa solo in piedi, e «${c}» è seduto.`);
       if (G.lattina && p.tiene !== "lattina") no(dove, `per «${a.gesto}» serve la lattina: scrivi "tiene": "lattina" accanto a «${c}» in in_scena.`);
-      if (G.due && p.tiene) no(dove, `per «${a.gesto}» servono due mani, e «${c}» ha la lattina.`);
+      if (G.due && p.tiene) no(dove, `per «${a.gesto}» ${G.mossa ? "serve la mano destra" : "servono due mani"}, e «${c}» ha la lattina.`);
       if (a.gesto === "lattina_cade" && !lasciata[c]) no(dove, `la lattina di «${c}» non è per aria: prima serve il gesto «lascia_lattina».`);
       if ((a.gesto === "beve" || a.gesto === "lascia_lattina") && lasciata[c]) no(dove, `«${c}» ha già lasciato la lattina.`);
       if (a.gesto === "lascia_lattina") lasciata = { ...lasciata, [c]: true };
@@ -215,9 +210,14 @@ export function controlla(dati: unknown): Esito {
           if (typeof m.chi === "string" && m.chi in CHI && !VOCI.includes(m.chi)) return no(dove, `«${m.chi}» non parla.`);
         }
       } else if (m.dura !== undefined) no(dove, "«dura» serve solo con una battuta; per un silenzio usa «pausa».");
+      if (m.bocca !== undefined && (typeof m.bocca !== "string" || !/^\d{1,800}$/.test(m.bocca) || m.dura === undefined)) no(dove, "«bocca» è fatta di sole cifre, una ogni 40 millesimi, e va insieme a «dura».");
       if (m.chi !== undefined) azione(m, dove);
       else if (m.gesto !== undefined || m.guarda !== undefined || m.faccia !== undefined) no(dove, "c'è un gesto, uno sguardo o una faccia, ma non c'è «chi».");
       if (m.inquadra !== undefined) inquadra(m.inquadra, dove);
+      if (typeof m.pausa === "number" && m.dice === undefined) for (const a of [m, ...(Array.isArray(m.mentre) ? m.mentre.filter(cosa) : [])]) {
+        const M = typeof a.gesto === "string" ? GESTI[a.gesto]?.mossa : undefined;
+        if (M && !M.ripete && m.pausa < M.lunga) occhio(dove, `«${a.gesto as string}» dura ${M.lunga.toFixed(1)} secondi e il silenzio ${m.pausa}: finirà nel momento dopo. Senza «pausa» il silenzio dura quanto serve.`);
+      }
       if (m.voce !== undefined && fra(m.voce, Object.keys(VOCE), dove, "un modo di dirla") && m.dice === undefined) no(dove, "«voce» dice come si dice una battuta, e qui la battuta non c'è.");
       if (m.luce !== undefined && fra(m.luce, Object.keys(LUCI), dove, "una cosa che fa la luce")) {
         if (m.luce === "alba") { if (L && !L.luogo.giorno) no(dove, `in «${s.luogo as string}» è sempre sera. L'alba per adesso c'è solo in: ${elenco(DI_GIORNO)}.`); else if (giorno) no(dove, "è già giorno."); giorno = true; }
@@ -241,5 +241,5 @@ export function controlla(dati: unknown): Esito {
     const parlano = s.momenti.filter((m: unknown) => cosa(m) && m.dice !== undefined) as Cosa[];
     if (parlano.length > 5 && !s.momenti.some((m: unknown) => cosa(m) && m.inquadra !== undefined)) occhio(qui, "non c'è nemmeno uno stacco: dopo cinque battute conviene cambiare inquadratura, almeno sulla frase che conta.");
   });
-  return { errori, avvisi, copione: errori.length ? null : (dati as unknown as Copione) };
+  return { errori, avvisi, copione: errori.length ? null : (dati as unknown as Copione), K };
 }

@@ -25,7 +25,7 @@ const SERA: Ora = {
 };
 const SERA_SPENTA: Ora = { ...SERA, luce: [0.1, 0.14, 0.27], ombra: [0.13, 0.16, 0.29], terra: [0.09, 0.1, 0.18] };
 /** Il sole basso della foto: di taglio da sinistra, oro sul muro e azzurro nell'ombra. */
-const TRAMONTO: Ora = {
+export const TRAMONTO: Ora = {
   sole: unita([-0.8, 0.36, 0.62]),
   luce: [1.3, 1.04, 0.7],
   ombra: [0.4, 0.45, 0.62],
@@ -35,7 +35,7 @@ const TRAMONTO: Ora = {
   alone: 0.12,
 };
 /** Il sole è appena andato giù. */
-const DOPO_IL_SOLE: Ora = { ...TRAMONTO, luce: [0.42, 0.44, 0.58], ombra: [0.3, 0.35, 0.52], terra: [0.24, 0.25, 0.36], cielo: { alto: [0.1, 0.19, 0.42], basso: [0.72, 0.52, 0.46], nuvole: [0.6, 0.45, 0.46], quante: 0 }, alone: 0 };
+export const DOPO_IL_SOLE: Ora = { ...TRAMONTO, luce: [0.42, 0.44, 0.58], ombra: [0.3, 0.35, 0.52], terra: [0.24, 0.25, 0.36], cielo: { alto: [0.1, 0.19, 0.42], basso: [0.72, 0.52, 0.46], nuvole: [0.6, 0.45, 0.46], quante: 0 }, alone: 0 };
 
 // ————— le misure (metri)
 const CAMPATA = 7.44;

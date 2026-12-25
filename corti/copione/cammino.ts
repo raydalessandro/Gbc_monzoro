@@ -5,18 +5,17 @@
 
 import type { Dita, PosaPersona } from "../motore/solido/persona/posa";
 import type { Andatura } from "../motore/solido/persona/passo";
-import { type Arto, scheletro } from "../motore/solido/persona/scheletro";
+import { type Arto, type Scheletro, scheletro } from "../motore/solido/persona/scheletro";
 import type { Ripresa } from "../motore/solido/quadro";
 import { type V3, giroY, meno, per, scalare, unita } from "../motore/solido/vet";
-import { pose } from "../grammatica";
+import { PASSA, pose } from "../grammatica";
 import type { Ombre } from "../luoghi/luogo";
 import { cammino, svogliata } from "../movimenti/cammina";
 import { pedala } from "../movimenti/pedala";
 import { AVVIO, SVOGLIATI, type Strada, accompagna, ombreCon, strada } from "../movimenti/strada";
 import { type Corsetta, type Zampettata, zampetta } from "../movimenti/zampetta";
-import { RAGAZZA } from "../persone/prime_due";
 import type { Paesano } from "../persone/scheda";
-import { type Fatto, MIEI, type Mano, type Mio, arrivo, mescola } from "./stare";
+import { type Fatto, MIEI, type Mano, type Mio, arrivo, conMosse, mescola } from "./stare";
 
 /** Le scene cominciano che stanno già andando, e finiscono prima che arrivino. */
 export const PARTE = -2;
@@ -60,7 +59,7 @@ export function rumori(v: Via, gente: readonly { P: Paesano; avanti: number; lat
     }
     // il tallone tocca sei decimi di passo prima che il corpo ci sia sopra (passo.ts)
     const c = cammino(P, v.S, PARTE, avanti, lato);
-    for (let k = 0; ; k++) { const t = c.parte + AVVIO / 2 + (k - 0.1) / c.ritmo!; if (t > dura) break; if (t > 0) R.push({ t, che: "passo", forza: P === RAGAZZA ? 0.55 : k % 2 ? 1 : 0.86 }); }
+    for (let k = 0; ; k++) { const t = c.parte + AVVIO / 2 + (k - 0.1) / c.ritmo!; if (t > dura) break; if (t > 0) R.push({ t, che: "passo", forza: P.misure.pieno < 0.9 ? 0.55 : k % 2 ? 1 : 0.86 }); }
   }
   if (v.Z) for (let t = 1 / 240; t < dura; t += 1 / 240) {
     const [a, b] = [v.Z.posa(t - 1 / 240).passi!, v.Z.posa(t).passi!];
@@ -72,6 +71,7 @@ export function rumori(v: Via, gente: readonly { P: Paesano; avanti: number; lat
 
 const gomito = (b: Arto): V3 => { const u = unita(meno(b.fine, b.da)); const d = meno(b.mezzo, b.da); return unita(meno(d, per(u, scalare(d, u)))); };
 const LENTE: Dita = { dita: [0.25, 0.3, 0.34, 0.4], pollice: 0.3, apre: 0.1 };
+const maniOra = (S: Scheletro, posa: Partial<PosaPersona>) => [0, 1].map((i): Mano => { const b = posa.braccia?.[i]; return { mano: b?.mano ?? S.braccia[i].fine, verso: b?.verso ?? gomito(S.braccia[i]), dita: b?.dita ?? LENTE }; }) as unknown as readonly [Mano, Mano];
 /** Chi cammina e intanto fa un gesto: le mani partono da dove sono in quel passo. */
 export function camminano(P: Paesano, fatti: readonly Fatto[], testa: (t: number) => { yaw: number; pitch: number }): (t: number, w: Andatura) => Partial<PosaPersona> {
   const base = svogliata(P, testa);
@@ -82,10 +82,15 @@ export function camminano(P: Paesano, fatti: readonly Fatto[], testa: (t: number
       const { u } = pose(f.u, t, ["u"]);
       if (Math.abs(u) < 1e-3) continue;
       const S = scheletro(P, posa as PosaPersona);
-      const ora = [0, 1].map((i): Mano => { const b = posa.braccia?.[i]; return { mano: b?.mano ?? S.braccia[i].fine, verso: b?.verso ?? gomito(S.braccia[i]), dita: b?.dita ?? LENTE }; }) as unknown as readonly [Mano, Mano];
+      const ora = maniOra(S, posa);
       const va = arrivo(P, S, f.fa, ora, 1);
       const piega = (posa.piega ?? 0) + (va.piega ?? 0) * u;
       posa = { ...posa, piega, testaPitch: (posa.testaPitch ?? 0) + (va.pitch ?? 0) * u, braccia: ora.map((m, i) => { const v = va.mani[i]; if (!v) return posa.braccia?.[i] ?? {}; const q = mescola(m, v, u); return { ...q, giro: q.palmo ? giroY((i ? 1 : -1) * q.palmo) : posa.braccia?.[i]?.giro && u < 0.5 ? posa.braccia[i].giro : undefined }; }) as unknown as PosaPersona["braccia"] };
+    }
+    if (fatti.some((f) => f.mossa && t > f.t && t < f.t + f.dura + PASSA)) {
+      const S = scheletro(P, posa as PosaPersona);
+      const con = conMosse(P, posa, maniOra(S, posa), fatti, t, false);
+      posa = { ...con.posa, braccia: con.mani.map((m, i) => ({ ...m, giro: m.palmo ? giroY((i ? 1 : -1) * m.palmo) : undefined })) as unknown as PosaPersona["braccia"] };
     }
     return posa;
   };

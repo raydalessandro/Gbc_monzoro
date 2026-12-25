@@ -18,7 +18,7 @@ Come si lavora, in quest'ordine:
 1. Chiedi alla persona di che cosa parla il corto, chi c'è, dove. Se ha già il testo, si usa il suo: non riscriverlo se non te lo chiede.
 2. Leggi "catalogo" e "come_si_scrive".
 3. Scrivete insieme la sceneggiatura a parole: scene, battute, chi guarda chi, dove si tace. Falla leggere e approvare prima di andare avanti.
-4. Traduci tutto in un copione JSON usando SOLO nomi del catalogo. Quello che manca non si inventa: scegli la cosa più vicina e dillo, oppure usa "manca".
+4. Traduci tutto in un copione JSON usando solo nomi del catalogo, o di cose nuove fatte così: "come_si_crea" dà il modulo per un personaggio, un movimento o un luogo, "prova_un_pezzo" lo controlla e lo fa vedere. Nel corto di chi le ha fatte valgono subito. Un nome che non esiste non si scrive: quello che non si può nemmeno creare si chiede con "manca", e intanto si usa la cosa più vicina.
 5. Passa il copione a "controlla" finché non ci sono errori. Leggi anche gli avvisi e i tempi.
 6. Passa il copione a "gira": ti dà il collegamento da aprire e, per chi lavora in un terminale, i comandi. Dagli alla persona così come sono.
 
@@ -46,6 +46,7 @@ export const COME_SI_SCRIVE = `IL COPIONE è un JSON di soli dati.
 
 { "titolo": "…",
   "apertura": { "arriva": "panchina", "titolo": "…" },   ← facoltativa: Monzoro dall'alto, 15 secondi. Senza, scende da sola sul primo luogo; false per non averla
+  "nuovi": { "personaggi": { … }, "movimenti": { … }, "luoghi": { … } },   ← facoltativo: le cose fatte con "come_si_crea"
   "scene": [ {
     "luogo": "tettoia",
     "ora": "giorno",                                       ← facoltativo, solo dove il luogo lo permette

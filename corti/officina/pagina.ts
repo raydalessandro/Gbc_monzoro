@@ -1,6 +1,6 @@
 // officina/pagina.ts — la pagina che gira un corto nel browser di chi la apre. Niente parte verso internet: disegni, suono e video si fanno lì.
 
-import { type Corto, componi } from "../copione/componi";
+import { type Corto, componi, provini } from "../copione/componi";
 import { type Copione, controlla } from "../copione/formato";
 import { regista } from "../copione/regista";
 import { FOTOGRAMMI } from "../grammatica";
@@ -26,10 +26,6 @@ let finito: Blob | null = null;
 const mostra = (b: ImageBitmap | VideoFrame) => { quadro.getContext("2d")!.drawImage(b, 0, 0, quadro.width, quadro.height); };
 const dice = (t: string) => { uno("stato").textContent = t; };
 
-/** I secondi da far vedere prima di girare: il titolo, poi ogni battuta a metà. */
-function provini(C: Corto): { t: number; testo: string }[] {
-  return C.pezzi.flatMap((p) => (p.apertura ? [{ t: p.da + p.dura * 0.27, testo: p.apertura.titolo }] : p.momenti.map(([a, b], i) => { const r = p.righe.find((x) => x.momento === i); return { t: p.da + (r ? r.t + r.dura * 0.6 : (a + b) / 2), testo: r?.testo ?? "(silenzio)" }; })));
-}
 async function prova(): Promise<void> {
   const mio = ++giro;
   mano?.basta();

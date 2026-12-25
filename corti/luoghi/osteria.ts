@@ -281,7 +281,7 @@ function gelati(m: Maglia, w: number, h: number, id: number, seme: number, con: 
 }
 
 /** Una sedia di plastica coi braccioli: il centro della seduta in zero, guarda verso +z. */
-function sedia(m: Maglia, tinta: Colore, id: number): void {
+export function sedia(m: Maglia, tinta: Colore, id: number): void {
   const modo = { con: "liscio" as const, id, col: tinta };
   const guscio = (u: number, v: number, fuori: number): V3 => {
     // lo schienale abbraccia, e in cima è tondo
@@ -307,7 +307,7 @@ function sedia(m: Maglia, tinta: Colore, id: number): void {
   }
 }
 /** Il tavolino quadrato con gli angoli tondi, e quello che ci è rimasto sopra. */
-function tavolo(m: Maglia, tinta: Colore, id: number, seme: number): void {
+export function tavolo(m: Maglia, tinta: Colore, id: number, seme: number): void {
   const modo = { con: "liscio" as const, id, col: tinta };
   const orlo = (u: number, k: number): [number, number] => { const a = u * TAU; const [s, c] = [Math.sin(a), Math.cos(a)]; return [Math.sign(s) * Math.abs(s) ** 0.42 * 0.41 * k, Math.sign(c) * Math.abs(c) ** 0.42 * 0.41 * k]; };
   m.foglio(48, 3, (u, v) => { const [x, z] = orlo(u, 1 - v); return [x, 0.72, z]; }, modo, { tondo: true });
@@ -326,7 +326,7 @@ function tavolo(m: Maglia, tinta: Colore, id: number, seme: number): void {
 }
 
 /** L'ombrellone rosso: otto spicchi, l'orlo bianco che cola su uno spicchio sì e uno no, e la lumaca sugli altri. Il palo in zero. */
-function ombrellone(m: Maglia, id: number, giro: number): void {
+export function ombrellone(m: Maglia, id: number, giro: number): void {
   const [R, cima, giu] = [1.12, 2.42, 0.44];
   const pelle = (a: number, q: number, alza = 0): V3 => {
     // fra una stecca e l'altra la tela tira dritta e scende un filo
@@ -361,7 +361,7 @@ function ombrellone(m: Maglia, id: number, giro: number): void {
 }
 
 /** Una cassetta di cotto col lauro. `piante`: dove sta ognuna lungo la cassetta e quanto è alta (metri da terra). */
-function vaso(m: Maglia, id: number, piante: readonly (readonly [number, number])[], seme: number): void {
+export function vaso(m: Maglia, id: number, piante: readonly (readonly [number, number])[], seme: number): void {
   const [L, H, P] = [0.96, 0.36, 0.34];
   const giro = (y: number, k: number): V3[] => { const [a, b] = [(L / 2) * k, (P / 2) * (1 - (1 - k) * 2)]; const s = 0.04; return [[-a + s, y, b], [a - s, y, b], [a, y, b - s], [a, y, -b + s], [a - s, y, -b], [-a + s, y, -b], [-a, y, -b + s], [-a, y, b - s]]; };
   const profilo: [number, number][] = [[0.03, 0.9], [0.06, 0.91], [0.27, 0.965], [0.28, 0.985], [0.355, 1.0], [H, 0.995], [H, 0.95], [0.3, 0.94]];

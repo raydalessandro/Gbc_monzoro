@@ -9,8 +9,8 @@ import type { PosaPersona } from "../motore/solido/persona/posa";
 import { MANO } from "../motore/solido/persona/gesti";
 import { scheletro } from "../motore/solido/persona/scheletro";
 import { type V3, dopo, gira, giroX, meno, piu, trasposta } from "../motore/solido/vet";
-import type { Paesano } from "../persone/scheda";
-import { STA } from "../persone/prime_due";
+import type { Paesano, Sta } from "../persone/scheda";
+import { IN_PIEDI } from "../persone/prime_due";
 import type { Strada } from "./strada";
 
 export interface Maniera {
@@ -34,7 +34,12 @@ export const MANIERE: Readonly<Record<string, Maniera>> = {
   // a piedi va curvo, come sulla panchina, con le braccia che gli pendono davanti
   illpolli: { mani: "penzoloni", passo: 0.32, brio: 0.62, pesante: 1, dondola: 1.6, curvo: 0.2, testa: -0.02 },
 };
-const maniera = (P: Paesano): Maniera => MANIERE[P.id] ?? { mani: "penzoloni", passo: 0.33, brio: 0.55, pesante: 1, dondola: 1.4, curvo: 0.08, testa: 0.06 };
+/** Chi non è fra loro cammina come sta. */
+const COME: Readonly<Record<Sta, Maniera>> = {
+  mani_dietro: MANIERE.signore_barba, mani_in_tasca: MANIERE.ragazza_felpa, curvo: MANIERE.illpolli,
+  dritto: { mani: "penzoloni", passo: 0.33, brio: 0.55, pesante: 1, dondola: 1.4, curvo: 0.08, testa: 0.06 },
+};
+const maniera = (P: Paesano): Maniera => MANIERE[P.id] ?? COME[P.sta];
 
 /** Il cammino di `P` lungo la strada: ognuno fa i passi lunghi come le sue gambe, ma tutti vanno alla stessa velocità. */
 export function cammino(P: Paesano, S: Strada, parte: number, avanti = 0, lato = 0): Cammino {
@@ -53,13 +58,12 @@ function maniSulCorpo(P: Paesano, posa: Partial<PosaPersona>, da: Partial<PosaPe
   const giu = da.braccia![0].mano![2] < 0 ? { giro: giroX(-1.6), dita: MANO.pugno } : {};
   return da.braccia!.map((b) => ({ ...b, ...giu, mano: porta(giu.giro ? piu(b.mano!, [-0.45 * b.mano![0], 0, 0.03 * P.misure.alto]) : b.mano!), verso: gira(R, b.verso!) })) as unknown as PosaPersona["braccia"];
 }
-const FERMO = { a: [0, 0, 0], yaw: 0, va: 0, corre: [0, 0], posa: {} } as Andatura;
 
 /** La posa di chi cammina svogliato. `testa`: dove la gira per guardare qualcuno (radianti), sopra a tutto il resto. */
 export function svogliata(P: Paesano, testa: (t: number) => { yaw: number; pitch: number } = () => ({ yaw: 0, pitch: 0 })): (t: number, w: Andatura) => Partial<PosaPersona> {
   const M = maniera(P);
   const H = P.misure.alto;
-  const ferma = M.mani === "penzoloni" ? null : STA[P.id]?.(0, FERMO) ?? null;
+  const ferma = M.mani === "penzoloni" ? null : IN_PIEDI[P.sta]?.(H) ?? null;
   return (t, w) => {
     const { va, posa: p } = w;
     // a che punto del passo siamo, letto dal corpo: 0 sopra il piede sinistro, π sopra il destro
