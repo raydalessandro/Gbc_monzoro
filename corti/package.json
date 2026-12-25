@@ -1,0 +1,26 @@
+{
+  "name": "corti-monzoro",
+  "version": "0.1.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "description": "I corti animati di Monzoro: motore, personaggi, luoghi, copione, pagina e server MCP.",
+  "scripts": {
+    "gira": "tsx scene/gira.ts --copione",
+    "pagina": "tsx officina/fai.ts",
+    "sito": "tsx mcp/fai.ts --vercel",
+    "prova-sito": "tsx mcp/fai.ts --apri 8787",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "check": "vitest run && tsc --noEmit"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "@types/node": "^22.10.0",
+    "esbuild": "^0.27.0",
+    "mp4-muxer": "^5.2.2",
+    "tsx": "^4.22.5",
+    "typescript": "^5.7.0",
+    "vitest": "^3.2.6",
+    "zod": "^4.6.7"
+  }
+}
