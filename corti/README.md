@@ -25,6 +25,7 @@ npm run gira -- copione/esempi/il-pullman.json  # esce out/il-pullman/corto.mp4 
 npm run gira -- corto.json --prova tutte         # solo un fotogramma per battuta, in un foglio
 npm run prova-sito                              # pagina e server su questo computer
 npm run sito                                    # la forma che Vercel mette online
+npm run sito-con-voci                           # la stessa, dopo aver preparato le voci: è quella che si pubblica
 ```
 
 Il punto in cui il gioco potrà agganciarsi è il copione: è JSON, si apre in un corto con l'indirizzo della pagina (`mcp/server.ts`, `indirizzo`).
