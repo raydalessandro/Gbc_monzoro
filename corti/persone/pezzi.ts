@@ -1,0 +1,2 @@
+// persone/pezzi.ts — i numeri dei pezzi di una persona: fra due numeri diversi passa la riga d'inchiostro. Stanno sotto i 34 del corpo comune.
+export const [ORECCHIE, COLLO, CAMICIA, BUSTO, MANICA, , POLSINO, PELLE, CALZONI, , STINCO, SCARPA, , SUOLA, LACCI, COLLETTO, CAPPUCCIO, TASCA, BOTTONI, BORDO, CAPELLI, BARBA, MONTATURA, FODERA, CAPPELLO, VISIERA, SEGNO] = Array.from({ length: 27 }, (_, i) => i);

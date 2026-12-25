@@ -1,0 +1,28 @@
+{
+  "titolo": "Il pullman",
+  "scene": [
+    {
+      "luogo": "panchina",
+      "in_scena": [
+        { "chi": "signore", "posto": "sinistra", "tiene": "lattina" },
+        { "chi": "gallo", "posto": "centro" },
+        { "chi": "illpolli", "posto": "bici_destra" }
+      ],
+      "inquadra": "largo",
+      "momenti": [
+        { "chi": "gallo", "dice": "Dicono che il tempo vola.", "guarda": "illpolli" },
+        { "chi": "gallo", "dice": "No.", "guarda": "signore", "inquadra": "mezzo:gallo" },
+        { "chi": "gallo", "dice": "Io volo, male, ma volo, e non è la stessa roba.", "guarda": "illpolli", "gesto": "sbatte_ali" },
+        { "chi": "gallo", "dice": "Il tempo è un pullman.", "guarda": "davanti", "gesto": "un_ala", "inquadra": "primo:gallo" },
+        { "chi": "gallo", "dice": "Tu corri, sudi, bestemmi, arrivi alla fermata dieci minuti prima.", "gesto": "di_spalle", "inquadra": "mezzo:gallo" },
+        { "chi": "gallo", "dice": "Hai vinto.", "gesto": "ali_aperte" },
+        { "chi": "gallo", "dice": "E lì, cazzo, proprio lì, capisci come funziona l'universo.", "guarda": "signore", "inquadra": "primo:gallo" },
+        { "chi": "illpolli", "dice": "Come funziona?", "faccia": "sopracciglio", "inquadra": "mezzo:illpolli" },
+        { "chi": "gallo", "dice": "Chi arriva prima, aspetta.", "pausa": 1.6, "guarda": "davanti", "gesto": "fermo", "inquadra": "primo:gallo" },
+        { "pausa": 2.2 },
+        { "chi": "signore", "dice": "Io sono qui dalle sei.", "guarda": "davanti", "inquadra": "insieme:signore+gallo" },
+        { "pausa": 1.5, "inquadra": "largo" }
+      ]
+    }
+  ]
+}

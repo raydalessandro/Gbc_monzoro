@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gira un corto di Monzoro</title>
+<meta name="claude:search" content="Pagina che trasforma un copione di Monzoro in un cartone animato, disegnandolo nel browser. Si guardano i fotogrammi di prova, si gira il corto e si scarica il video mp4. Sfondo notturno, un grande quadro in cima e sotto le battute in fila.">
+<style>
+:root{color-scheme:dark;--notte:#0c0f1a;--panca:#1a2030;--carta:#f4ecd8;--fioca:#b3ae9f;--mattone:#b8432f}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--notte);color:var(--carta);font:17px/1.5 "Iowan Old Style",Palatino,Georgia,serif}
+#quadro,#film{display:block;width:100%;max-height:72vh;aspect-ratio:16/9;object-fit:contain;background:#05060c}
+main{max-width:1240px;margin:0 auto;padding:22px 16px 60px}
+h1{font-size:clamp(32px,6vw,50px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+p{margin:0 0 14px;max-width:68ch}
+#quanto{color:var(--fioca)}
+.fila{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:18px 0 12px}
+button,select,textarea{font:inherit;color:inherit;border:0;border-radius:6px;background:var(--panca)}
+.fila button,#usa{min-height:48px;padding:10px 22px;background:var(--mattone);color:#fff;font-weight:700;cursor:pointer}
+#salva{background:var(--carta);color:var(--notte)}
+.fila label{color:var(--fioca)}
+select{min-height:48px;padding:8px 12px;font-size:16px}
+:focus-visible{outline:3px solid var(--carta);outline-offset:2px}
+progress{display:block;width:100%;height:10px;accent-color:var(--mattone)}
+#stato{min-height:1.5em;margin-top:10px}
+#provini{display:grid;align-items:start;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px 12px;margin:26px 0 34px}
+#provini button{padding:0;background:none;text-align:start;cursor:pointer;font-size:15px;line-height:1.35}
+#provini canvas{display:block;width:100%;aspect-ratio:16/9;background:var(--panca);border-radius:4px;margin-bottom:6px}
+summary{cursor:pointer;min-height:44px;font-weight:700}
+textarea{display:block;width:100%;height:320px;padding:12px;font:14px/1.45 ui-monospace,Menlo,Consolas,monospace;margin:6px 0 12px}
+#guai{padding-inline-start:20px}#guai li{margin-bottom:8px;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<canvas id="quadro" width="1280" height="720"></canvas>
+<video id="film" controls playsinline hidden></video>
+<main>
+<h1 id="titolo">Un corto di Monzoro</h1>
+<p id="quanto"></p>
+<div class="fila">
+<button type="button" id="gira">Gira il corto</button>
+<button type="button" id="salva" hidden>Scarica il video</button>
+<label for="misura">Grandezza</label>
+<select id="misura"><option value="1080">1920 × 1080</option><option value="720">1280 × 720, più veloce</option></select>
+</div>
+<progress id="barra" max="1" value="0" hidden></progress>
+<p id="stato" role="status"></p>
+<section id="provini" aria-label="Fotogrammi di prova"></section>
+<details id="altro">
+<summary>Il copione</summary>
+<ul id="guai"></ul>
+<textarea id="testo" spellcheck="false" aria-label="Il copione del corto"></textarea>
+<button type="button" id="usa">Usa questo copione</button>
+</details>
+</main>
+<script type="application/json" id="copione">@@COPIONE@@</script>
+<script type="text/plain" id="musica">@@MUSICA@@</script>
+<script type="text/plain" id="lavoratore">@@LAVORATORE@@</script>
+<script>@@PAGINA@@</script>
+</body>
+</html>

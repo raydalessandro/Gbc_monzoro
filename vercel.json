@@ -1,0 +1,1 @@
+{ "redirects": [{ "source": "/corti/:path*", "destination": "/", "permanent": false }] }
