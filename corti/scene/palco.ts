@@ -211,7 +211,7 @@ export function allestisci(s: Scena, daAltri?: (larga: number, alta: number, mis
       const chi = [...s.attori.map((a) => a.P.id), ...(s.comparse ?? []).filter((a) => a.id).map((a) => a.id)].indexOf(b.chi);
       g.textAlign = "center";
       g.textBaseline = "alphabetic";
-      g.font = `${b.piano ? "italic" : "bold"} ${(b.piano ? 43 : 46) * k}px "DejaVu Sans", sans-serif`;
+      g.font = `${b.piano ? "italic bold" : "bold"} ${(b.piano ? 43 : 46) * k}px "DejaVu Sans", sans-serif`;
       const x = larga / 2;
       const y = alta - 62 * k;
       g.lineJoin = "round";

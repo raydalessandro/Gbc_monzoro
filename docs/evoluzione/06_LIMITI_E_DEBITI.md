@@ -66,5 +66,8 @@
 | Persone nuove senza velocità di parola | durate non valide | 15,5 lettere al secondo se non è scritto altro |
 | Ridipingere solo ciò che si muove, e una passata di sola profondità | immagini uguali e un browser solo più veloce, ma con quattro browser su quattro processori il ritmo restava quello | non portato nel codice |
 | Voci con Qwen3-TTS a 8 bit | parlato incomprensibile | virgola mobile a 32 bit: si capisce, ma servono circa 9 secondi per ogni secondo di voce |
+| Due gesti di fila con le ali del gallo | il primo, finendo, richiudeva il secondo dopo 0,3 secondi. Visto girando il primo corto | il secondo cancella la chiusura del primo; ora c'è una prova |
+| Corsivo sottile per le battute dette piano | si leggeva male | grassetto corsivo |
+| Girare solo un tratto da terminale (`--da`) | i disegni uscivano, il video no: ffmpeg cercava il numero zero | si parte dal numero giusto |
 
-Le ultime due vengono dai thread del primo corto e delle voci: in questa repo non c'è niente con cui rifarle.
+Le due su ridipingere e su Qwen3-TTS vengono dai thread del primo corto e delle voci: in questa repo non c'è niente con cui rifarle.

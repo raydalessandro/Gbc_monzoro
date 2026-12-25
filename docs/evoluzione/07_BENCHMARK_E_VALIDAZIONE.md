@@ -36,7 +36,7 @@ Il corto di misura: due persone sotto la tettoia, poi una persona e il gallo che
 | Pagina nel browser, 720p | circa 30 s per ogni secondo di corto | thread del sistema |
 | Anteprima di una cosa nuova nella pagina | 33-41 s | thread del sistema |
 | Lunghezza dei collegamenti di anteprima | 543-839 caratteri | thread del sistema |
-| Primo corto, circa 6 minuti, 103 battute | stima di 3 ore | thread del primo corto; **non ancora girato** |
+| Primo corto, circa 6 minuti, 103 battute | girato, 5 minuti e 47 secondi di film; il tempo vero di lavorazione non è stato annotato | thread del primo corto, sul motore di `79c425c` più le sue modifiche |
 
 Dal motore di Isola (`animazione/docs/RENDER.md`, a misura doppia): 1,04-1,22 s a fotogramma sulla sua scena più pesante, con quattro browser. Le tre misure non si confrontano fra loro: cambiano scena e fittezza.
 
@@ -61,7 +61,7 @@ Non misurati: memoria della pagina durante un corto lungo, energia, uso di getto
 | Per che cosa | Modello | Dove si sa |
 |---|---|---|
 | scrivere motore, luoghi, copione | Claude Opus 5.6 | messaggi di commit |
-| voci del primo corto (in corso) | Qwen3-TTS 1.7B | dal thread; non è nel codice |
+| voci del primo corto | Qwen3-TTS 1.7B | dal thread; non è nel codice |
 | voci nella pagina | Supertonic 3, ridotto a 8 bit | `voci/confeziona.py` |
 
 ## Che cosa coprono le prove

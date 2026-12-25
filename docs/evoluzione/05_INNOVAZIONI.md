@@ -6,7 +6,7 @@ Qui ci sono solo le capacità **nate in Monzoro**. Quelle ricevute da Isola e da
 
 I commit segnati «Isola» stanno in `isola_i3v_visual`, dove Monzoro è cresciuto prima di avere la sua repo. Che cosa vuol dire ogni stato è scritto in [custode-evoluzione.md](../../.claude/agents/custode-evoluzione.md).
 
-**Nessuna scheda è `IN_PRODUZIONE`**: al 25 dicembre 2026 non c'è un corto finito e il server non è pubblicato.
+**Nessuna scheda è `IN_PRODUZIONE`**: al 25 dicembre 2026 il primo corto, «Ancora ieri», è girato ma Ray non l'ha ancora visto, e il server non è pubblicato.
 
 | Identificativo | Innovazione | Stato |
 |---|---|---|
@@ -325,7 +325,7 @@ I commit segnati «Isola» stanno in `isola_i3v_visual`, dove Monzoro è cresciu
 - **File e componenti coinvolti:** `corti/grammatica.ts` (`daVoce`), `corti/copione/formato.ts` (`bocca`), `corti/bestie/gallo_recita.ts`
 - **Dipendenze:** Una voce, registrata o fatta nella pagina: `corti/voci/ascolta.ts` ne ricava la riga di cifre.
 - **Risultati osservati:** Venticinque caratteri al secondo bastano; senza il campo tutto resta come prima.
-- **Evidenza sperimentale:** `corti/test/voci.test.ts` controlla come nasce la riga di cifre, non come si vede sul viso. Il campo è nato da una modifica del thread del primo corto, che lo prova con le sue voci (dal thread).
+- **Evidenza sperimentale:** `corti/test/voci.test.ts` controlla come nasce la riga di cifre, non come si vede sul viso. Il campo è nato da una modifica del thread del primo corto, che l'ha usato su tutte le 103 battute di «Ancora ieri» con le voci registrate (dal thread).
 - **Limiti e compromessi:** Dice quanto la bocca è aperta, non che forma ha. La sincronia sul viso non è stata misurata.
 - **Specificità rispetto all'opera:** Nessuna.
 - **Potenziale di generalizzazione:** Alto: è un formato piccolo e indipendente dal motore.

@@ -166,6 +166,8 @@ export function componiScena(s: ScenaScritta, seme: number, K: Catalogo, daDove 
       if (girato) passi.push([t, { yaw: giro + Math.PI }]);
       if (gesto === "si_rigira") return;
       const y = testaGallo();
+      // due gesti di fila con le ali: quello di prima non le richiude più, o si chiuderebbero mentre si riaprono
+      if (gesto === "ali_aperte" || gesto === "un_ala" || gesto === "sbatte_ali") for (let i = tappe.length - 1; i > 0; i--) if (tappe[i][0] > t) tappe.splice(i, 1);
       if (gesto === "tronfio") pavone(t, y);
       if (gesto === "ali_aperte") { pavone(t, y, { ali: [0.95, 0.95] }); pavone(fine, y); }
       if (gesto === "un_ala") { pavone(t, y, { ali: [0.85, 0], apre: 0.35 }); pavone(fine, y); }

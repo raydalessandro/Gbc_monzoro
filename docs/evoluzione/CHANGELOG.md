@@ -2,6 +2,12 @@
 
 > La voce più recente sta in cima. «Ultimo commit coperto» dice fin dove la documentazione ha guardato il codice: da lì riparte il giro successivo.
 
+## 2026-12-25 — Dopo il primo corto
+
+- **Ultimo commit coperto:** quello che salva questa nota: tre correzioni trovate girando «Ancora ieri», segnate fra i tentativi falliti in 06.
+- Nessuna scheda cambia stato: il corto è finito ma aspetta il giudizio di Ray.
+- Da guardare al prossimo giro: quel giudizio, e la pubblicazione del server.
+
 ## 2026-12-25 — Le voci
 
 - **Ultimo commit coperto:** `6163ab1`, più la pubblicazione delle voci salvata insieme a questa nota.

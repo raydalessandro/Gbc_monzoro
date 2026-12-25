@@ -79,7 +79,7 @@ async function gira(): Promise<void> {
   }));
   const nome = (i: number) => join(cartella, `${String(i).padStart(4, "0")}.jpg`);
   for (const [a, b] of doppi) copyFileSync(nome(b), nome(a));
-  const ingresso = ["-y", "-loglevel", "error", "-framerate", String(FOTOGRAMMI), "-i", join(cartella, "%04d.jpg")];
+  const ingresso = ["-y", "-loglevel", "error", "-framerate", String(FOTOGRAMMI), "-start_number", String(prova ? 0 : da), "-i", join(cartella, "%04d.jpg")];
   if (prova) execFileSync("ffmpeg", [...ingresso, "-vf", `scale=960:-1,tile=2x${Math.ceil(prova.length / 2)}`, "-frames:v", "1", join(FUORI, "prova.jpg")]);
   else execFileSync("ffmpeg", [...ingresso, "-r", "24", "-vf", "scale=out_color_matrix=bt709:out_range=tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-c:v", "libx264", "-crf", "17", "-pix_fmt", "yuv420p", join(FUORI, "muto.mp4")]);
   if (corto && !prova && !v.da.match(/[1-9]/) && !v.a && !v.dura) return void console.log(colSuono(corto));

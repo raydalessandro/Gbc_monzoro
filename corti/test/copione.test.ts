@@ -9,6 +9,7 @@ import esempio from "../copione/esempi/il-pullman.json";
 import { type Copione, type Momento, type ScenaScritta, controlla } from "../copione/formato";
 import { creaServer } from "../mcp/server";
 import { CAMPIONI, colpi, suona } from "../officina/suono";
+import { Maglia, PASSO } from "../motore/solido/maglia";
 
 const scena = (momenti: unknown[], altro: object = {}): unknown => ({ titolo: "prova", apertura: false, scene: [{ luogo: "tettoia", in_scena: [{ chi: "signore", posto: "sinistra" }, { chi: "gallo", posto: "centro" }], momenti, ...altro }] });
 const cammina = (momenti: unknown[], altro: object = {}) => scena(momenti, { luogo: "ciclabile", in_scena: [{ chi: "ragazza", posto: "davanti" }, { chi: "gallo", posto: "in_fondo" }], ...altro });
@@ -33,6 +34,14 @@ describe("il controllo", () => {
 });
 
 describe("la composizione", () => {
+  it("due gesti di fila con le ali: il secondo le tiene aperte fino in fondo", () => {
+    const p = componi(buono(scena([{ chi: "gallo", dice: "Il tempo è un pullman che non passa.", gesto: "ali_aperte" }, { chi: "gallo", dice: "E tu sei la fermata, amico mio, da sempre.", gesto: "ali_aperte" }]))).pezzi[0];
+    const G = p.scena!.comparse!.find((c) => c.id === "gallo")!;
+    const largo = (t: number) => { const m = new Maglia(); G.disegna(m, t, 0); let [a, b] = [9, -9]; for (let i = 0; i < m.nv; i++) { const x = m.v[i * PASSO]; a = Math.min(a, x); b = Math.max(b, x); } return b - a; };
+    const { t, dura } = p.righe[1];
+    const aperte = largo(p.righe[0].t + p.righe[0].dura / 2);
+    for (const q of [0.35, 0.5, 0.65]) expect(largo(t + dura * q)).toBeGreaterThan(aperte * 0.85);
+  });
   it("ogni luogo, ogni posto e ogni inquadratura si compongono", () => {
     for (const [luogo, L] of Object.entries(LUOGHI)) {
       const posto = Object.keys(L.posti).find((p) => !L.posti[p].bici)!;
