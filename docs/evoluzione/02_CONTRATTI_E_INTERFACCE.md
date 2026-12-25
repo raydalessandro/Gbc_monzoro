@@ -78,7 +78,7 @@ Momento { chi, dice, gesto, guarda, faccia, voce, pausa, dura, bocca, inquadra, 
 ```
 
 - Ogni nome deve stare nel catalogo. `controlla(x)` non lancia mai eccezioni: torna `{ errori, avvisi, copione, K }`, e ogni errore dice **dove** e **che cosa**, col nome più vicino.
-- I tempi non si scrivono: li calcola la composizione. `dura` e `bocca` servono quando c'è una voce registrata.
+- I tempi non si scrivono: li calcola la composizione. `dura` e `bocca` servono quando c'è una voce registrata: se ci sono, vincono su quelle fatte nella pagina.
 - Il copione **non ha un numero di versione**.
 
 Le cose nuove (`nuovi/insieme.ts`) stanno nel campo `nuovi`: al massimo 8 personaggi, 16 movimenti, 6 luoghi per corto. Sono dati con limiti numerici, mai codice.
@@ -87,7 +87,8 @@ Le cose nuove (`nuovi/insieme.ts`) stanno nel campo `nuovi`: al massimo 8 person
 
 - `suona(corto, apertura)` (`officina/suono.ts`) torna una funzione `(da, quanti) → [sinistra, destra]` a 48 kHz: si chiede un tratto qualsiasi e a pezzi o tutto insieme viene lo stesso suono (c'è una prova).
 - I rumori legati al movimento (passi, unghie, pedali) arrivano dalla composizione in `Pezzo.rumori`.
-- `Battuta.bocca` è l'apertura della bocca in una voce registrata: una cifra da 0 a 9 ogni 40 millesimi. **Le voci non ci sono ancora**: nessun file audio di parlato, nessun contratto per produrlo.
+- `Battuta.bocca` è l'apertura della bocca in una voce registrata: una cifra da 0 a 9 ogni 40 millesimi. La riempie `voci/ascolta.ts`, da una voce fatta nella pagina o registrata.
+- Una voce in `voci/voci.ts` è `{ fatta: miscela, tono, passo }`. `di(…)` in `voci/motore.ts` torna `{ suono, dura, bocca }`: stesso testo e stessa voce, stesso seme.
 
 ## Gli effetti
 

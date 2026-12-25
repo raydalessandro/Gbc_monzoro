@@ -32,8 +32,8 @@
 - Si cammina solo sulla ciclabile, dritti e a velocità costante.
 - Solo la tettoia sa fare giorno. L'osteria e la ciclabile non hanno un punto d'arrivo per l'apertura dall'alto.
 - Un solo animale. Niente oggetti in mano oltre alla lattina.
-- Niente voci, niente musica: sottotitoli e rumori.
-- Le durate delle battute sono stimate dal testo.
+- Niente musica oltre all'apertura. Le voci ci sono dal `d6ec6af`, senza risate né grida.
+- Senza voci le durate delle battute sono stimate dal testo.
 
 ## Prestazioni
 

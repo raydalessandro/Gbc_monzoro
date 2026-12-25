@@ -17,6 +17,7 @@ QUI = Path(__file__).resolve().parent
 FUORI = QUI / "modello"
 MODELLI = ("duration_predictor", "text_encoder", "vector_estimator", "vocoder")
 PARTENZE = ("M1", "M2", "M3", "M4", "M5", "F1", "F2", "F3", "F4", "F5")
+VERSIONE = "3cadd1ee6394adea1bd021217a0e650ede09a323"  # quella ascoltata: un modello nuovo si prova prima
 AVVISO = """Il motore delle voci è Supertonic 3 di Supertone Inc. (https://huggingface.co/Supertone/supertonic-3), licenza OpenRAIL-M.
 Il testo intero è in LICENZA-MODELLO.txt: le restrizioni d'uso del paragrafo 5 e dell'allegato A valgono anche per chi usa le voci da qui.
 In particolare: non si imita la voce di nessuno senza il suo consenso, e chi pubblica un corto dice che le voci sono fatte dal computer.
@@ -63,7 +64,7 @@ def principale() -> None:
         da = Path(sys.argv[1])
     else:
         from huggingface_hub import snapshot_download
-        da = Path(snapshot_download("Supertone/supertonic-3", allow_patterns=["onnx/*", "voice_styles/*", "LICENSE"]))
+        da = Path(snapshot_download("Supertone/supertonic-3", revision=VERSIONE, allow_patterns=["onnx/*", "voice_styles/*", "LICENSE"]))
     FUORI.mkdir(exist_ok=True)
     for n in MODELLI:
         onnx.save(riduci(onnx.load(str(da / "onnx" / f"{n}.onnx"))), str(FUORI / f"{n}.onnx"))

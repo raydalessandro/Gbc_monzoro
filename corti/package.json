@@ -8,6 +8,7 @@
     "gira": "tsx scene/gira.ts --copione",
     "pagina": "tsx officina/fai.ts",
     "sito": "tsx mcp/fai.ts --vercel",
+    "sito-con-voci": "sh voci/prepara.sh; npm run sito",
     "prova-sito": "tsx mcp/fai.ts --apri 8787",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",

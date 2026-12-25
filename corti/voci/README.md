@@ -28,6 +28,8 @@ pip install onnx numpy huggingface_hub
 python voci/confeziona.py
 ```
 
+`npm run sito-con-voci` fa tutto da solo, anche su una macchina vuota: è il comando della pubblicazione. Se il modello non si scarica, il sito esce lo stesso senza voci.
+
 `npm run sito` la mette accanto alla pagina. Se sta in un'altra cartella: `CORTI_VOCI=/percorso npm run sito`. Se manca, il sito va lo stesso, coi sottotitoli e senza il tasto delle voci.
 
 La pagina scarica i file quando si preme il tasto, e il browser se li tiene: la volta dopo partono da sole. Con `elenco.json` nuovo si scaricano di nuovo.

@@ -2,6 +2,13 @@
 
 > La voce più recente sta in cima. «Ultimo commit coperto» dice fin dove la documentazione ha guardato il codice: da lì riparte il giro successivo.
 
+## 2026-12-25 — Le voci
+
+- **Ultimo commit coperto:** `6163ab1`, più la pubblicazione delle voci salvata insieme a questa nota.
+- `MONZORO-017` passa da `IPOTESI` a `SPERIMENTALE`; `MONZORO-016` ha una prova automatica. Ora: 7 validate, 10 sperimentali, 1 superata.
+- Aggiornati 01, 02, 05, 06, 07, 09.
+- Da guardare al prossimo giro: pubblicazione del server, primo corto finito.
+
 ## 2026-12-25 — Ricognizione iniziale
 
 - **Ultimo commit coperto:** `af2a6cd`, ramo `claude/project-thread-5qsid6`.

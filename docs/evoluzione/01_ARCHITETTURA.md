@@ -1,8 +1,8 @@
 # 01 — Architettura
 
-> Repository: `Gbc_monzoro` · fotografia al commit `af2a6cd` · 25 dicembre 2026 · i percorsi partono da `corti/`
+> Repository: `Gbc_monzoro` · fotografia al commit `af2a6cd`, voci al `6163ab1` · 25 dicembre 2026 · i percorsi partono da `corti/`
 
-TypeScript, 14.196 righe, nessuna dipendenza a tempo di disegno: WebGL2 e tela 2D del browser. Tutto quello che non dipinge è puro e gira anche in Node.
+TypeScript, 14.196 righe più le voci, nessuna dipendenza a tempo di disegno: WebGL2 e tela 2D del browser. Tutto quello che non dipinge è puro e gira anche in Node.
 
 ## I componenti
 
@@ -17,6 +17,7 @@ TypeScript, 14.196 righe, nessuna dipendenza a tempo di disegno: WebGL2 e tela 2
 | `scene/` | 1.170 | `palco.ts`, dai dati al disegno; `apertura.ts`, la discesa dall'alto; `gira.ts`, il giro da terminale; le scene di prova | tutto quanto sopra |
 | `copione/` | 1.134 | il catalogo, il formato e il suo controllo, la composizione | tutto quanto sopra |
 | `nuovi/` | 960 | personaggi, movimenti e luoghi scritti a dati da chi usa il sistema | `motore/`, `copione/`, `persone/`, `luoghi/` |
+| `voci/` | 340 | dal testo al suono, alla durata e alla bocca; l'elenco delle voci pronte. Il modello non sta nella repo | `motore/numeri.ts`, `copione/` |
 | `officina/` | 563 | la pagina: pittori in parallelo, pellicola, suono | `copione/`, `scene/` |
 | `mcp/` | 354 | il server, i suoi testi, la forma per la pubblicazione | `copione/`, `nuovi/`, `officina/` |
 | `test/` | 433 | sei file di prove | |

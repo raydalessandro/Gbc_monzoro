@@ -1,6 +1,6 @@
 # 05 — Innovazioni
 
-> Repository: `Gbc_monzoro` · fotografia al commit `af2a6cd` · 25 dicembre 2026
+> Repository: `Gbc_monzoro` · fotografia al commit `af2a6cd`, voci al `6163ab1` · 25 dicembre 2026
 
 Qui ci sono solo le capacità **nate in Monzoro**. Quelle ricevute da Isola e da Rocco e Zara sono in [03](03_CATALOGO_TECNICHE.md) con la loro origine: le schede le scrivono i loro custodi.
 
@@ -26,7 +26,7 @@ I commit segnati «Isola» stanno in `isola_i3v_visual`, dove Monzoro è cresciu
 | [MONZORO-014](#monzoro-014) | Un server che dà i comandi e non esegue, col copione nell'indirizzo | `SPERIMENTALE` |
 | [MONZORO-015](#monzoro-015) | Personaggi, movimenti e luoghi nuovi scritti a dati | `SPERIMENTALE` |
 | [MONZORO-016](#monzoro-016) | Le labbra seguono una voce registrata, con una riga di cifre | `SPERIMENTALE` |
-| [MONZORO-017](#monzoro-017) | Personaggi che parlano da soli nel browser | `IPOTESI` |
+| [MONZORO-017](#monzoro-017) | Personaggi che parlano da soli nel browser | `SPERIMENTALE` |
 | [MONZORO-018](#monzoro-018) | Una sola stranezza nella fisica | `SPERIMENTALE` |
 
 ## MONZORO-001
@@ -323,10 +323,10 @@ I commit segnati «Isola» stanno in `isola_i3v_visual`, dove Monzoro è cresciu
 - **Problema originario:** Con le voci vere la bocca a caso non basta, e un copione deve restare un testo che viaggia in un collegamento.
 - **Soluzione implementata:** L'apertura della bocca è una cifra da 0 a 9 ogni 40 millesimi, dentro la battuta. Il palco la legge e sfuma fra una cifra e l'altra.
 - **File e componenti coinvolti:** `corti/grammatica.ts` (`daVoce`), `corti/copione/formato.ts` (`bocca`), `corti/bestie/gallo_recita.ts`
-- **Dipendenze:** Una voce registrata e uno strumento che ne misuri il volume: non è in questa repo.
+- **Dipendenze:** Una voce, registrata o fatta nella pagina: `corti/voci/ascolta.ts` ne ricava la riga di cifre.
 - **Risultati osservati:** Venticinque caratteri al secondo bastano; senza il campo tutto resta come prima.
-- **Evidenza sperimentale:** Nessuna prova automatica lo copre. Il campo è nato da una modifica del thread del primo corto, che lo prova con le sue voci (dal thread).
-- **Limiti e compromessi:** Dice quanto la bocca è aperta, non che forma ha. **In questa repo non c'è nessuna voce** con cui rifare la prova.
+- **Evidenza sperimentale:** `corti/test/voci.test.ts` controlla come nasce la riga di cifre, non come si vede sul viso. Il campo è nato da una modifica del thread del primo corto, che lo prova con le sue voci (dal thread).
+- **Limiti e compromessi:** Dice quanto la bocca è aperta, non che forma ha. La sincronia sul viso non è stata misurata.
 - **Specificità rispetto all'opera:** Nessuna.
 - **Potenziale di generalizzazione:** Alto: è un formato piccolo e indipendente dal motore.
 - **Prerequisiti per il trasferimento:** Una misura del volume ogni 40 millesimi.
@@ -338,19 +338,19 @@ I commit segnati «Isola» stanno in `isola_i3v_visual`, dove Monzoro è cresciu
 **Personaggi che parlano da soli nel browser**
 
 - **Identificativo univoco:** MONZORO-017
-- **Data e commit di riferimento:** 25 dicembre 2026. **Nessun commit**: lavoro in corso in un altro thread
-- **Problema originario:** Gli amici non hanno registrazioni; i corti oggi hanno solo sottotitoli.
-- **Soluzione implementata:** Progettata: ogni personaggio ha una voce sua, prodotta nella pagina da un modello piccolo. Per il primo corto le voci si fanno invece prima, con un modello grande.
-- **File e componenti coinvolti:** Previsti `corti/voci/`; oggi la cartella non esiste.
-- **Dipendenze:** Dal thread: un motore di sintesi in ONNX per il browser, circa 102 MB dopo essere stato ridotto da 390; per le voci registrate Qwen3-TTS 1.7B.
-- **Risultati osservati:** Dal thread: una pagina di prova parla in un browser. Quattro voci scelte con misure, in attesa dell'orecchio di Ray.
-- **Evidenza sperimentale:** Nessuna in questa repo.
-- **Limiti e compromessi:** Peso dello scaricamento; qualità da giudicare a orecchio; tempi su macchine lente sconosciuti.
-- **Specificità rispetto all'opera:** Le quattro voci sono di Monzoro.
-- **Potenziale di generalizzazione:** Da valutare quando ci sarà il codice.
-- **Prerequisiti per il trasferimento:** Da scrivere quando ci sarà il codice.
-- **Test necessari per verificare il trasferimento:** Da scrivere quando ci sarà il codice.
-- **Stato di maturità:** `IPOTESI`
+- **Data e commit di riferimento:** 25 dicembre 2026, `d6ec6af`, `6163ab1`
+- **Problema originario:** Gli amici non hanno registrazioni; i corti avevano solo sottotitoli.
+- **Soluzione implementata:** Un modello di sintesi ridotto gira nella pagina, in un lavoratore a parte. Le voci si preparano prima della composizione, così durata e bocca vengono dal suono vero. Una voce è una riga di dati: una miscela delle dieci di partenza, più semitoni e passo. Se il modello manca o non parte, il corto resta muto coi sottotitoli.
+- **File e componenti coinvolti:** `corti/voci/`, `corti/officina/pagina.ts`, `corti/officina/suono.ts`, `corti/copione/catalogo.ts`, `corti/nuovi/persone.ts` (`parla_con`)
+- **Dipendenze:** Supertonic 3 (Supertone, OpenRAIL-M: licenza e avviso viaggiano coi file) e `onnxruntime-web` (MIT).
+- **Risultati osservati:** Pesi in 8 bit con una scala per riga: da 398 MB a 102, più 15 del motore di calcolo. Rifatto da zero su un'altra macchina, il modello esce con la stessa impronta. Due battute pronte in circa 12 secondi, modello compreso, su 4 processori.
+- **Evidenza sperimentale:** `corti/test/voci.test.ts`, col motore finto. Col motore vero: corti di pochi secondi girati dalla pagina in Chromium; parole riconosciute da una trascrizione automatica (dal thread delle voci).
+- **Limiti e compromessi:** 117 MB da scaricare la prima volta. Risate, versi e grida non vengono bene. Telefoni, Safari e Firefox non provati. Le voci del primo corto sono altre, registrate con un modello più pesante.
+- **Specificità rispetto all'opera:** Le miscele delle quattro voci del cast; il resto no.
+- **Potenziale di generalizzazione:** Alto: `corti/voci/` prende un testo e una voce e torna suono, durata e bocca.
+- **Prerequisiti per il trasferimento:** Un posto dove mettere i file del modello; una composizione che accetti durate decise da fuori.
+- **Test necessari per verificare il trasferimento:** Trascrizione di ogni voce nella lingua dell'opera; ascolto di una persona; tempi su un telefono.
+- **Stato di maturità:** `SPERIMENTALE`
 
 ## MONZORO-018
 

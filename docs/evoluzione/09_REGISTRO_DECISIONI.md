@@ -28,9 +28,10 @@
 | D20 | Una cosa nuova resta nel suo corto; nel catalogo comune entra se lo decide Ray | catalogo aperto | custodia dell'opera | thread del sistema | strumento `proponi` in `corti/mcp/server.ts` |
 | D21 | Il server va sul Vercel di Ray | altri posti | scelta su scheda | Ray, 17:25 | dal thread; non ancora fatto |
 | D22 | Un custode dell'evoluzione, uno per motore | un custode unico; unire subito | quattro ricerche indipendenti lette con lo stesso protocollo | Ray, 19:54 | [mandato](../CUSTODE_EVOLUZIONE.md) |
+| D23 | Le voci nascono nel browser, da un modello ridotto; il modello non sta nella repo | un servizio a pagamento; registrarle tutte prima | niente costi, e le parole non escono dal computer. Costo: 117 MB la prima volta | thread delle voci | `d6ec6af` |
 
 ## Aperte
 
-- Quali voci avranno i personaggi: deciderà Ray, a orecchio.
+- Le voci: per ora restano queste; Ray vuole riprenderle più avanti insieme agli altri motori (Ray, 21:04).
 - Se tenere fra i gesti la lattina che resta per aria: nessuno l'ha detto in modo esplicito.
 - Quando il ramo dei corti arriva su `main`.

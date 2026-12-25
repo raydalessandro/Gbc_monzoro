@@ -13,6 +13,7 @@ Tutte le misure vengono da contenitori con **4 processori, 15 GB di memoria e ne
 | Che cosa | Risultato |
 |---|---|
 | Prove automatiche | 163 su 163 in 6 file, 7,0 s |
+| Prove dopo l'arrivo delle voci (`6163ab1`) | 179 su 179 in 7 file, 10,5 s |
 | Tipi (`tsc --noEmit`) | nessun errore |
 | Corto di misura (sotto), 1920×1080 dipinto a 1,5 | 10,4 s di film, 249 fotogrammi, 213 disegni diversi: **148 s** e **153 s** in due giri |
 | Costo di un disegno, tutto compreso, con quattro browser | **0,70-0,72 s** |
@@ -61,6 +62,7 @@ Non misurati: memoria della pagina durante un corto lungo, energia, uso di getto
 |---|---|---|
 | scrivere motore, luoghi, copione | Claude Opus 5.6 | messaggi di commit |
 | voci del primo corto (in corso) | Qwen3-TTS 1.7B | dal thread; non è nel codice |
+| voci nella pagina | Supertonic 3, ridotto a 8 bit | `voci/confeziona.py` |
 
 ## Che cosa coprono le prove
 
@@ -71,8 +73,9 @@ Non misurati: memoria della pagina durante un corto lungo, energia, uso di getto
 | `test/ciclabile.test.ts` | piedi e zampe piantati, ruote, luogo che si ripete, lumi |
 | `test/campetto.test.ts`, `test/osteria.test.ts` | numeri dei pezzi, posti, scritte, lumi |
 | `test/paese.test.ts` | la discesa dall'alto |
+| `test/voci.test.ts` | battute da dire, durate, bocca, volume, voci diverse; il motore è finto |
 
-**Non coperti**: il motore in `motore/` da solo ([06](06_LIMITI_E_DEBITI.md), L01), l'aspetto delle immagini, la pagina, il campo `bocca`, tettoia, bar e panchina per conto loro.
+**Non coperti**: il motore in `motore/` da solo ([06](06_LIMITI_E_DEBITI.md), L01), l'aspetto delle immagini, la pagina, la bocca sul viso, il motore vero delle voci, tettoia, bar e panchina per conto loro.
 
 ## Confronti di immagini fatti
 
