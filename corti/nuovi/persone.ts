@@ -17,7 +17,7 @@ import { type Cosa, Lettore, cosa, semeDi } from "./dati";
 const chiavi = <T extends object>(x: T) => Object.keys(x) as (keyof T & string)[];
 
 export const CORPORATURE = { magro: RAGAZZA, medio: ILLPOLLI, robusto: SIGNORE } as const;
-export const PELLI = { chiara: ["#ecc3a2", "#dc8a72"], rosea: ["#e6b492", "#d97f66"], olivastra: ["#d2a176", "#c4744f"], ambrata: ["#bf8a5e", "#ad6444"], bruna: ["#8f603f", "#7d4530"], scura: ["#64432f", "#573325"] } as const;
+export const PELLI = { chiara: ["#ecc3a2", "#dc8a72"], rosea: ["#e6b492", "#d97f66"], olivastra: ["#d2a176", "#c4744f"], ambrata: ["#bf8a5e", "#ad6444"], bruna: ["#996847", "#854b35"], scura: ["#7a5039", "#683c2c"] } as const;
 export const COLORI = {
   nero: "#1d1c22", grafite: "#3a3a42", grigio: "#7d7a76", grigio_chiaro: "#b4b0a8", bianco: "#e8e2d4", panna: "#e4d6b6", sabbia: "#c9ad86", cammello: "#a97c4c", marrone: "#6b4a35", testa_di_moro: "#3f2b22",
   senape: "#c98a3c", arancio_bruciato: "#b8612f", mattone: "#9c4532", bordeaux: "#662730", rosa_antico: "#bd7f7c", prugna: "#553650", lilla: "#8f7fa3", blu_notte: "#262f4a", blu: "#36507c", carta_da_zucchero: "#7f9bae", petrolio: "#2b5357", verde_bottiglia: "#2c4a39", verde_oliva: "#5d6540", salvia: "#8b9b7c",
