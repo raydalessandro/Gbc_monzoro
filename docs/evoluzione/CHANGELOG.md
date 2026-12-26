@@ -2,6 +2,13 @@
 
 > La voce più recente sta in cima. «Ultimo commit coperto» dice fin dove la documentazione ha guardato il codice: da lì riparte il giro successivo.
 
+## 2026-12-26 — Il server è online
+
+- **Ultimo commit coperto:** `2840335`, quello pubblicato.
+- Pubblicazione in 33 secondi, voci comprese. Dall'indirizzo pubblico, senza accesso: la pagina disegna le prove in un browser altrui, l'elenco delle voci arriva, il server risponde alla lettura.
+- **Non provato da fuori:** una chiamata vera di Claude agli strumenti. Lo stesso file pubblicato risponde bene su questa macchina.
+- Nessuna scheda cambia stato finché qualcuno non fa un corto passando di lì.
+
 ## 2026-12-25 — Dopo il primo corto
 
 - **Ultimo commit coperto:** quello che salva questa nota: tre correzioni trovate girando «Ancora ieri», segnate fra i tentativi falliti in 06.

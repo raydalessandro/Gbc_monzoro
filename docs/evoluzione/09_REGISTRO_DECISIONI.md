@@ -26,7 +26,7 @@
 | D18 | Licenza a parte per `corti/`: tutti i diritti riservati | la MIT del gioco | la repo è pubblica e i corti sono un'opera | thread del sistema; una conferma di Ray non risulta | `corti/LICENZA.md` |
 | D19 | Gli amici creano cose nuove scrivendo dati, mai codice | solo il catalogo; far scrivere TypeScript | non si esegue niente che arrivi da fuori | Ray chiede la possibilità, 17:32; il thread sceglie la forma | `1e6d8ee` |
 | D20 | Una cosa nuova resta nel suo corto; nel catalogo comune entra se lo decide Ray | catalogo aperto | custodia dell'opera | thread del sistema | strumento `proponi` in `corti/mcp/server.ts` |
-| D21 | Il server va sul Vercel di Ray | altri posti | scelta su scheda | Ray, 17:25 | dal thread; non ancora fatto |
+| D21 | Il server va sul Vercel di Ray | altri posti | scelta su scheda | Ray, 17:25 | online dal 26 dicembre, `corti-monzoro.vercel.app`, commit `2840335` |
 | D22 | Un custode dell'evoluzione, uno per motore | un custode unico; unire subito | quattro ricerche indipendenti lette con lo stesso protocollo | Ray, 19:54 | [mandato](../CUSTODE_EVOLUZIONE.md) |
 | D23 | Le voci nascono nel browser, da un modello ridotto; il modello non sta nella repo | un servizio a pagamento; registrarle tutte prima | niente costi, e le parole non escono dal computer. Costo: 117 MB la prima volta | thread delle voci | `d6ec6af` |
 

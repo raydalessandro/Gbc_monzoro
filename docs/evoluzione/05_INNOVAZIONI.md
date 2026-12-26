@@ -6,7 +6,7 @@ Qui ci sono solo le capacità **nate in Monzoro**. Quelle ricevute da Isola e da
 
 I commit segnati «Isola» stanno in `isola_i3v_visual`, dove Monzoro è cresciuto prima di avere la sua repo. Che cosa vuol dire ogni stato è scritto in [custode-evoluzione.md](../../.claude/agents/custode-evoluzione.md).
 
-**Nessuna scheda è `IN_PRODUZIONE`**: al 25 dicembre 2026 il primo corto, «Ancora ieri», è girato ma Ray non l'ha ancora visto, e il server non è pubblicato.
+**Nessuna scheda è `IN_PRODUZIONE`**: al 26 dicembre 2026 il primo corto, «Ancora ieri», è girato ma Ray non l'ha ancora visto, e il server è online da oggi ma nessuno ci ha ancora fatto un corto.
 
 | Identificativo | Innovazione | Stato |
 |---|---|---|
